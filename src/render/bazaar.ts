@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { center, curb, curbHeight, heading, obstacles, random, type Side } from '../street'
 import type { Game } from '../game'
+import {wheelPoints} from '../auto'
 import type { Assets } from './assets'
 import { Batches, matrix, point, Surface, up, v } from './geometry'
 import { buildRoad } from './road'
@@ -41,9 +42,10 @@ export class Shadows {
     const a=g.auto
     this.add(point(a.x,.014,a.s),2.58,4.575,-a.yaw)
     this.add(point(a.x,.015,a.s),2.37,4.069,-a.yaw)
-    for(const [x,z] of [[0,-.97],[-.51,.73],[.51,.73]]) {
+    for(const [x,z] of wheelPoints) {
       const p=v(x,.019,z).applyAxisAngle(up,-a.yaw).add(point(a.x,0,a.s))
-      this.add(p,.58,.89,-a.yaw)
+      this.add(p,.68,1.04,-a.yaw)
+      this.add(p,.41,.635,-a.yaw)
     }
     for(const p of [...g.people,g.rider]) if(p.seated<.7) {
       this.add(point(p.x,p.y+.01,p.s),.97,1.15,-p.yaw)
@@ -246,7 +248,7 @@ export class Bazaar {
     const linen=assets.material('weave',.87,0,.42)
     linen.side=T.DoubleSide
     cloth.build(this.root,'Awnings',linen,true)
-    const leafMat=new T.MeshLambertMaterial({map:assets.tex('leaves'),side:T.DoubleSide,vertexColors:true,alphaTest:.49})
+    const leafMat=new T.MeshLambertMaterial({map:assets.tex('leaves'),emissiveMap:assets.tex('leaves'),emissive:0x857338,side:T.DoubleSide,vertexColors:true,alphaTest:.41})
     leaves.build(this.root,'Foliage',leafMat,true)
     lamps.build(this.root,'Filaments',new T.MeshBasicMaterial({color:new T.Color(5,3.55,1.49),vertexColors:true,side:T.DoubleSide}),false,false)
     glow.build(this.root,'Garlands',new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),false,false)

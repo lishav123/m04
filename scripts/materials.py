@@ -216,9 +216,22 @@ def foliage():
     d=np.sqrt(x*x+y*y)
     save(pixels(np.dstack([np.zeros((n,n,3)),255*np.exp(-3.15*d*d)*np.clip((1-d)*6,0,1)])),'contact',95)
 
+def concrete():
+    # Small broken stones, pale lime patches, crazing and chipped aggregate.
+    n=512
+    a,b,c,d,e,f=noise_layers(n)
+    chips=gaussian_filter(maximum_filter((a>2.19).astype(float),size=3),.75,mode="wrap")
+    fissure=np.clip(1-10*abs(e+.12*d+.035*c+.024*b),0,1)*np.clip(f+c*.24,0,1)
+    lime=np.clip(d*.43+e*.72+f*.3-.85,0,1)
+    g=192+15*a+12*b+5*c+6*d+11*e+6*f-35*chips-74*fissure+lime*23
+    h=.062*a+.041*b+.066*c+.05*d-.28*fissure-.115*chips
+    save(pixels(np.stack((g+5,g+1,g-5),-1)),'concrete',90)
+    save(normal(h,1.2),'concrete-n',89)
+
 if __name__=='__main__':
     asphalt()
     walls()
     signs()
     interiors()
     foliage()
+    concrete()

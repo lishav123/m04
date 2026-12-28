@@ -19,7 +19,7 @@ export class Assets {
     const loader = new GLTFLoader().setDRACOLoader(draco)
     const texLoader = new T.TextureLoader()
     const names = ['asphalt','asphalt-n','asphalt-orm','paint','paint-n','paint-orm',
-      'plaster','plaster-n','brick','brick-n','weave','weave-n','leaves','lettering',
+      'concrete','concrete-n','plaster','plaster-n','brick','brick-n','weave','weave-n','leaves','lettering',
       'contact','posters','shelves','shops0','shops1','shops2','shops0-r','shops1-r','shops2-r']
     const maps = names.map(async name=>{
       const tex = await texLoader.loadAsync(base+name+'.webp')
@@ -39,7 +39,7 @@ export class Assets {
     return this
   }
   tex(key: string) { return this.textures.get(key)! }
-  material(tile: 'paint'|'plaster'|'brick'|'weave'|'asphalt', roughness=0.91, metalness=0, normal=0.56) {
+  material(tile: 'paint'|'concrete'|'plaster'|'brick'|'weave'|'asphalt', roughness=0.91, metalness=0, normal=0.56) {
     const orm = this.tex(tile+'-orm') || null
     return new T.MeshStandardMaterial({
       vertexColors:true, map:this.tex(tile), normalMap:this.tex(tile+'-n'),

@@ -32,8 +32,7 @@ export class HUD {
   private target=new Vector3()
   private notice=''
   private expiry=0
-  private lastAction=0
-  constructor(private input:Input) {
+  constructor(input:Input) {
     get('game').insertAdjacentHTML('beforeend',`
       <div id="hud">
         <div id="mission" class="glass">
@@ -157,7 +156,6 @@ export class HUD {
     else if(g.elapsed<this.expiry)prompt=this.notice
     get('prompt').hidden=!prompt
     put('prompt',prompt)
-    if(this.input.read().drive!==0)this.lastAction=g.elapsed
-    get('keys').classList.toggle('dim',this.lastAction>0 && speed>.4)
+    get('keys').classList.toggle('dim',speed>.4 || g.locked || prompt!=='')
   }
 }

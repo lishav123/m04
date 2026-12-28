@@ -18,9 +18,9 @@ steer=Batch('Handlebar',1.7)
 fork=Batch('Fork')
 head=Batch('Headlight')
 
-def panel(batch,profile,c,n=4,shades=None):
+def panel(batch,profile,c,n=4,shades=None,cap=True):
     # z, width, back, front, corner radius
-    batch.loft([[(x,y+(a+b)/2,z) for x,y in roundrect(w,b-a,r,n)] for z,w,a,b,r in profile],c,shades=shades)
+    batch.loft([[(x,y+(a+b)/2,z) for x,y in roundrect(w,b-a,r,n)] for z,w,a,b,r in profile],c,shades=shades,cap=cap)
 
 def rail(batch,p,r,c,n=7):
     batch.tube(p,r,c,n)
@@ -58,8 +58,8 @@ for side in (-1,1):
     p=[(side*.651,-.73+.305*cos(i*pi/16),.222+.305*sin(i*pi/16)) for i in range(17)]
     rail(paint,p,.042,darkgreen,8)
     rail(steel,[(x+side*.034,y,z+.024) for x,y,z in p],.009,silver)
-    rub.box((side*.53,-1.025,.162),(.213,.025,.215),black,.008)
-    for j in range(3): rub.box((side*.53,-1.042,.077+j*.019),(.18,.006,.006),'423d36')
+    rub.box((side*.544,-1.025,.191),(.195,.025,.154),black,.008)
+    for j in range(3): rub.box((side*.544,-1.042,.128+j*.019),(.18,.006,.006),'423d36')
     rail(steel,[(side*.61,-.49,.565),(side*.61,-.285,.58),(side*.61,-.25,.625),(side*.61,-.25,.79),(side*.61,-.286,.83),(side*.61,-.55,.85)],.016,silver)
     rub.box((side*.61,-.438,.836),(.068,.323,.055),vinyl,.016)
     # High and low doorway bars with rolled-up privacy curtains.
@@ -73,7 +73,10 @@ for side in (-1,1):
     paint.box((side*.617,-.465,.698),(.063,.105,.474),green,.022)
     paint.box((side*.611,-.466,.91),(.068,.113,.034),gold,.007)
     rub.box((side*.565,-.996,1.13),(.061,.14,.38),vinyl,.02)
-    rail(steel,[(side*.47,-1.065,.2),(side*.47,-1.13,.102),(side*.47,-1.23,.084)],.024,'675951')
+# Serviceable exhaust with a single soot-black tip.
+rail(steel,[(.311,-.806,.213),(.311,-1.06,.161),(.347,-1.264,.154)],.028,'675951',10)
+steel.lathe((.347,-1.262,.154),(0,-1,0),[(0,.031),(.05,.031),(.054,.025)],'938c7e',12)
+rub.lathe((.347,-1.262,.154),(0,-1,0),[(.054,.024),(.055,.023)],'100f0e',12)
 rub.tube([(-.57,-.73,.223),(.57,-.73,.223)],.056,black,10)
 rub.box((0,-.845,.3),(.49,.44,.305),'31302d',.045)
 
@@ -181,12 +184,30 @@ for j,(z,w,back,front,r) in enumerate([(1.463,1.277,-1.239,.832,.159),(1.5,1.301
     for i,(x,y) in enumerate(roundrect(w,front-back,r,6)):
         ring.append((x,y+(front+back)/2,z+.005*sin(i*2.32+j*.72)))
     rings.append(ring)
-canvas.loft(rings,cloth,shades=[.55,.8,1,.93,1,1])
+roof=canvas.loft(rings,cloth,shades=[.55,.8,1,.93,1,1],cap=False)
+canvas.face(roof[-1])
+# A hollow canopy lets the driver look up through the top of the windshield.
+# Sewn headliner, metal hoops, brass rivets and cords.
+for j in range(8):
+    y=-1.231+.252*j
+    bow=[(-.608,y,1.493),(-.564,y,1.579),(-.418,y,1.626),(0,y,1.638),(.418,y,1.626),(.564,y,1.579),(.608,y,1.493)]
+    if j%2:
+        rail(rub,bow,.012,'221b1a')
+        rail(steel,[(x,y,z-.015) for x,y,z in bow],.004,'917459',5)
+    else:
+        rail(canvas,bow,.009,'1f1d21')
+    for side in (-1,1):
+        steel.oval((.582*side,y,1.529),(.013,.014,.013),'b09869',7,4)
+    if j==7: continue
+    canvas.loft([[(x,y+t,z+.007-.009*sin(t*pi/.252)) for x,y,z in bow] for t in (0,.124,.252)], '3c332e',closed=False,cap=False)
+# Inner trim at the windscreen lip
+rail(rub,[(x,y-.019,z+.008) for x,y,z in [screen(i/12,1) for i in range(-12,13)]],.014,'231f1b')
+rail(canvas,[(x,y-.045,z+.034) for x,y,z in [screen(i/12,1) for i in range(-12,13)]],.016,'7a573b')
 for i in (2,4): canvas.tube(rings[i],.006,'514e4a',6,loop=True)
 for y in (-.87,-.28,.34):
     rail(canvas,[(-.635,y,1.565),(-.605,y,1.646),(-.516,y,1.697),(0,y,1.71),(.516,y,1.697),(.605,y,1.646),(.635,y,1.565)],.006,'474649')
-panel(paint,[(1.458,1.29,-1.255,.845,.159),(1.472,1.31,-1.27,.877,.174),(1.546,1.31,-1.277,.877,.17),(1.556,1.301,-1.27,.874,.17)],gold,6)
-panel(steel,[(1.451,1.288,-1.249,.839,.166),(1.463,1.292,-1.259,.845,.166)],silver,6)
+panel(paint,[(1.458,1.29,-1.255,.845,.159),(1.472,1.31,-1.27,.877,.174),(1.546,1.31,-1.277,.877,.17),(1.556,1.301,-1.27,.874,.17)],gold,6,cap=False)
+panel(steel,[(1.451,1.288,-1.249,.839,.166),(1.463,1.292,-1.259,.845,.166)],silver,6,cap=False)
 # Back curtain with a real window opening and longitudinal fabric creases
 def curtain(u,t):
     wave=.011*sin(u*34+t*3.1)+.004*sin(91*u-2*t)
@@ -280,7 +301,7 @@ if os.environ.get('PROOFS')=='1':
     nt.links.new(tex.outputs['Color'],shader.inputs['Base Color'])
     nt.links.new(tex.outputs['Alpha'],shader.inputs['Alpha'])
     # The game attaches three instances to the Rapier wheel centres.
-    for i,(x,y) in enumerate([(0,.97),(-.51,-.73),(.51,-.73)]):
+    for i,(x,y) in enumerate([(0,.97),(-.551,-.73),(.551,-.73)]):
         obj=wheel if i==0 else wheel.copy()
         if i: bpy.context.collection.objects.link(obj)
         obj.location=(x,y,.223)

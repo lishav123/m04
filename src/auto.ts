@@ -4,7 +4,7 @@ import { angleDiff, approach, center, clamp, curb, heading, length, obstacles, s
 export const step = 1 / 60
 export interface Controls { drive: number; steer: number; brake: boolean }
 export const neutral: Controls = { drive: 0, steer: 0, brake: false }
-export const wheelPoints = [[0, -0.97], [-0.51, 0.73], [0.51, 0.73]]
+export const wheelPoints = [[0, -0.97], [-0.551, 0.73], [0.551, 0.73]]
 export const radius = 0.223
 
 export class Auto {

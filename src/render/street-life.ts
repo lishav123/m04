@@ -6,7 +6,7 @@ import { type Batches, point, type Surface, up, v } from './geometry'
 type Details = Record<'metal'|'lamps'|'glow'|'leaves'|'stone'|'cloth',Surface>
 
 export function dressStreet(batches:Batches, surfaces:Details, shadows:Shadows) {
-  const {lamps,glow,leaves,stone,cloth}=surfaces
+  const {lamps,glow,leaves,stone,cloth,metal}=surfaces
   const rand=random(7601)
   const wire = new T.CylinderGeometry(1,1,1,4,1,true)
   const trunk=new T.CylinderGeometry(.55,1,1,6)
@@ -74,31 +74,45 @@ export function dressStreet(batches:Batches, surfaces:Details, shadows:Shadows) 
     cable(a,b,.012,drop,true)
     if(i%2===0)cable(a.clone().add(v(0,.31,-1.6)),b.clone().add(v(0,-.348,-.27)),.013,drop*.83,false,true)
   }
-  // Overhanging neem branches start in setback roof gardens, leaving the
-  // full walking corridor free and breaking up the roof line.
+  // Planters on corbelled terraces. Each fork carries leaf sprays in
+  // several planes, including a drooping outer layer and a shaded core.
   function greenery(s:number,side:Side,base:number,spread:number){
-    const x=curb(s,side)+side*1.023
+    const x=curb(s,side)+side*.919
     const origin=point(x,base,s)
-    const stem=origin.clone().add(v(-1.04*side,1.89,0))
-    line(origin,stem,.14,0x4a3223,true)
-    for(let j=0;j<8;j++){
-      const arm=stem.clone().add(v(-side*rand()*spread,.13+rand()*1.47,(rand()-.5)*4.51))
-      const b=stem.clone().lerp(arm,.55).add(v(.43,.21,-.05))
-      line(stem,b,.077,0x533825,true)
-      line(b,arm,.058,0x623d21,true)
-      for(let k=0;k<5;k++){
-        const dir=v(rand()*2.3-1,rand()*.75+.021,rand()*2.3-1.15).normalize()
+    stone.box(origin.clone().add(v(side*.452,-.49,0)),1.94,.165,1.599,0,0xdab382)
+    stone.box(origin.clone().add(v(0,-.237,0)),.758,.467,1.162,0,0x994e30)
+    stone.box(origin,.829,.113,1.26,0,0xd5874a)
+    for(const dz of [-.55,.55]){
+      metal.box(origin.clone().add(v(.17*side,-.589,dz)),1.3,.056,.041,0,0x382012)
+      line(origin.clone().add(v(-.416*side,-.58,dz)),
+        origin.clone().add(v(.74*side,-.996,dz)),.033,0x492e21)
+    }
+    const crotch=origin.clone().add(v(-.423*side,1.06,.09))
+    line(origin,crotch,.127,0x443329,true)
+    for(let j=0;j<9;j++){
+      const theta=j*2.4
+      const arm=crotch.clone().add(v(-side*spread*(.58+.406*Math.cos(theta)),.17+rand()*1.43,Math.sin(theta)*1.242))
+      const b=crotch.clone().lerp(arm,.48).add(v(-side*.15,rand()*.39-.12,.08))
+      line(crotch,b,.068,0x56432e,true)
+      line(b,arm,.044,0x66472c,true)
+      for(let k=0;k<7;k++){
+        const angle=k*2.4+theta
+        const dir=v(Math.sin(angle),1.52-.45*k+rand()*.18,Math.cos(angle)).normalize()
         const axis=v(dir.z,0,-dir.x).normalize().applyAxisAngle(dir,rand()-.5)
-        const length=.915+rand()*1.26
-        const tone=new T.Color([0xacad48,0x6f954a,0x819644,0x92a867][k%4]).multiplyScalar(1.52+rand())
-        leaves.panel(arm.clone().addScaledVector(dir,length*.383),axis.multiplyScalar(length*1.334),dir.multiplyScalar(length),tone)
+        const length=.762+rand()*.862
+        const tone=new T.Color([0xffeb93,0xc5ef8d,0xd2e689,0xe9fe96][(j+k)%4]).multiplyScalar(1.37+rand()*1.37)
+        leaves.panel(arm.clone().addScaledVector(dir,length*.374),axis.multiplyScalar(length*1.34),dir.multiplyScalar(length),tone)
       }
     }
+    for(let i=0;i<7;i++) {
+      const d=v(-.35*side,-.55-.43*rand(),rand()-.5)
+      leaves.panel(origin.clone().add(v(-side*.36,0,(i-3)*.224)).addScaledVector(d,.3),
+        v(.28*side,0,.71),d,0xcddd88)
+    }
   }
-  for(const [s,side,y,r] of [[8.5,-1,4.22,1.87],[17.5,1,4.17,1.551],[36,-1,5.212,1.32],[48,1,6.913,1.11],
-      [73.5,-1,4.018,2.192],[89,1,4.102,1.432],[107,-1,5.473,1.223],[116,1,5.3,1.6]] as const){
+  for(const [s,side,y,r] of [[8.5,-1,4.39,1.2],[17.5,1,4.383,1.47],[36,-1,4.36,.83],[48,1,7.34,.76],
+      [73.5,-1,4.518,1.013],[89,1,4.38,1.04],[107,-1,5.4,.795],[116,1,5.3,.84]] as const){
     greenery(s,side,y,r)
-    stone.box(point(curb(s,side)+side*1.03,y-.19,s),.561,.521,.638,0,0x905237)
   }
   for (const o of obstacles) if (o.kind==='crate'){
     const p=point(o.x,.84,o.s)

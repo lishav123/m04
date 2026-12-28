@@ -43,7 +43,7 @@ export function buildRoad(root:T.Group, assets:Assets, batches:Batches) {
   g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2))
   g.setAttribute('color',new T.Float32BufferAttribute(masks,3))
   g.setIndex(idx);g.computeVertexNormals()
-  const road=assets.material('asphalt',1,0,.92)
+  const road=assets.material('asphalt',1,0,1.05)
   road.onBeforeCompile = shader=>{
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',`
       float patina = vColor.g;
@@ -51,7 +51,7 @@ export function buildRoad(root:T.Group, assets:Assets, batches:Batches) {
       diffuseColor.rgb *= 1.0 - 0.63*patina - vColor.b*0.19;
     `).replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
-      roughnessFactor = max(0.24, roughnessFactor - patina*0.51);
+      roughnessFactor = clamp(roughnessFactor + 0.136 - patina*0.49,0.32,1.0);
     `)
   }
   const street = new T.Mesh(g,road)
@@ -64,31 +64,37 @@ export function buildRoad(root:T.Group, assets:Assets, batches:Batches) {
       const a=i-4
       const b=a+1
       const at=(s:number,d:number,y:number)=>point(curb(s,side)+side*d,y,s)
-      const tint=new T.Color(0xc4b7a1).multiplyScalar(.65+rand()*.42)
-      const h=curbHeight+rand()*.005
-      const rim=0.15+rand()*.019
+      const tint=new T.Color(0xd1c9ba).multiplyScalar(.68+rand()*.45)
+      const h=curbHeight-rand()*.001
+      const rim=h+rand()*.004
       const cross= (surf:Surface,d1:number,y1:number,d2:number,y2:number,c:T.Color|number,s0=a,s1=b)=>{
         const l=side===1?s0:s1, r=side===1?s1:s0
-        surf.quad(at(l,d1,y1),at(l,d2,y2),at(r,d2,y2),at(r,d1,y1),c,[0,a*.47,.68,b*.47])
+        const len=Math.hypot(d2-d1,y2-y1)
+        const u=d1*.64+i*.137
+        surf.quad(at(l,d1,y1),at(l,d2,y2),at(r,d2,y2),at(r,d1,y1),c,[u,l*.64,u+len*.64,r*.64])
       }
-      cross(blocks,.01,-.031,.01,rim,0x73655b)
-      cross(blocks,.01,rim,.176,rim,tint)
-      cross(blocks,.176,rim,.182,h,0x675640)
-      cross(blocks,.18,h,.96,h,tint)
+      cross(blocks,.01,-.031,.01,rim-.014,0x908475)
+      cross(blocks,.01,rim-.014,.024,rim,0xbba790)
+      cross(blocks,.024,rim,.176,rim,tint.clone().multiplyScalar(1.14))
+      cross(blocks,.176,rim,.187,h,0x675640)
+      cross(blocks,.187,h,.96,h,tint)
       cross(blocks,.96,h,1.64,h+.034,tint.clone().multiplyScalar(.72))
-      cross(blocks,.18,h+.001,.192,h+.001,0x827460)
-      cross(blocks,0,rim+.002,.18,rim+.002,0x5a5144,a,a+.015)
-      cross(blocks,.176,h+.002,1.38,h+.017,0x756453,a,a+.015)
+      // Narrow recessed-looking joints. A continuous dark bed seals the
+      // underside so cracks never leak the background sky.
+      cross(blocks,.015,h-.013,1.7,h-.012,0x483c30)
+      cross(blocks,.018,rim+.003,.186,rim+.003,0x5a5144,a,a+.011)
+      cross(blocks,.184,h+.003,.96,h+.003,0x756453,a,a+.013)
+      cross(blocks,.96,h+.003,1.38,h+.025,0x544841,a,a+.013)
       cross(blocks,-.31,-.005,-.253,.007,0x726657)
       cross(blocks,-.253,.007,-.202,.009,0x716650)
-      cross(gutters,-.201,.0001,.009,.0001,0x201e19)
+      cross(gutters,-.203,.0001,.011,.0001,0x292624)
       if(i%3!==2) {
         for(let k=0;k<15;k++)cross(iron,-.205,.009,.013,.017,0x56483c,a+k/15,a+k/15+.024)
         cross(iron,-.112,.014,-.092,.014,0x685844)
       }
     }
   }
-  const concrete=assets.material('plaster',.92,0,.94)
+  const concrete=assets.material('concrete',.96,0,.96)
   concrete.side=T.DoubleSide
   blocks.build(root,'Broken kerbs and slabs',concrete)
   const metal=assets.material('paint',.63,.52)
@@ -109,10 +115,10 @@ export function buildRoad(root:T.Group, assets:Assets, batches:Batches) {
   }
   // Old patchy shoulder markings, not a modern lane divider.
   const scuffs=new Surface()
-  for(const side of [-1,1] as const) for(let j=0;j<340;j++) {
+  for(const side of [-1,1] as const) for(let j=0;j<171;j++) {
     const s=rand()*120
     const p=point(curb(s,side)-side*(.38+rand()*.34),.004,s)
-    scuffs.panel(p,v(.012+rand()*.016,0,0),v(0,0,-rand()*.391).applyAxisAngle(up,-heading(s)),0x98856b)
+    scuffs.panel(p,v(.012+rand()*.016,0,0),v(0,0,-rand()*.231).applyAxisAngle(up,-heading(s)),0x98856b)
   }
   scuffs.build(root,'Faded chalk',new T.MeshLambertMaterial({vertexColors:true}))
 }

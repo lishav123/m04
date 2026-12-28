@@ -5,6 +5,7 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { random } from '../street'
 import type { Game } from '../game'
@@ -52,13 +53,13 @@ export class Lighting {
           vec3 d=normalize(dir);
           float h=max(d.y,0.);
           float sun=max(0.,dot(d,sunDir));
-          vec3 c=mix(vec3(1.93,.834,.34),vec3(.216,.423,.671),smoothstep(.025,.617,h));
+          vec3 c=mix(vec3(2.15,.785,.167),vec3(.118,.341,.59),smoothstep(.06,.536,h));
           c=mix(c,vec3(.061,.269,.48),smoothstep(.55,.971,h));
           vec2 p = d.xz/(.18+h)*vec2(2.,7.);
           float clouds=noise(p)+.51*noise(2.1*p)+.25*noise(4.5*p)+.13*noise(9.*p);
-          c+=vec3(.752,.489,.363)*smoothstep(.99,1.53,clouds)*(.26+.774*sun);
-          c+=vec3(.68,.395,.165)*pow(sun,16.)+vec3(2.,1.4,.57)*pow(sun,249.);
-          c+=vec3(12.,8.,3.5)*smoothstep(.99973,.99985,sun);
+          c+=vec3(.832,.444,.163)*smoothstep(.88,1.54,clouds)*(.26+.817*sun);
+          c+=vec3(.61,.26,.086)*pow(sun,24.)+vec3(2.32,1.08,.249)*pow(sun,338.);
+          c+=vec3(28.,14.,3.9)*smoothstep(.99969,.99981,sun);
           gl_FragColor=vec4(c,1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -67,8 +68,8 @@ export class Lighting {
     this.sky=new T.Mesh(new T.SphereGeometry(182,32,16),sky)
     this.sky.renderOrder=10
     this.sky.frustumCulled=false
-    scene.fog=new T.FogExp2(0xffcc91,.0101)
-    const hemi=new T.HemisphereLight(0xfff7ef,0x907d79,.79)
+    scene.fog=new T.FogExp2(0xffc380,.0096)
+    const hemi=new T.HemisphereLight(0xfff5e9,0x907d79,.76)
     const sun=this.sun
     sun.castShadow=true
     Object.assign(sun.shadow.camera,{left:-22.5,right:22.5,top:22.5,bottom:-22.5,near:1,far:112})
@@ -110,6 +111,7 @@ export class Lighting {
     this.bloom=new UnrealBloomPass(new T.Vector2(512,288),.163,.24,1.21)
     this.composer.addPass(this.bloom)
     this.composer.addPass(new OutputPass())
+    this.composer.addPass(new FXAAPass())
   }
   async environment() {
     const generator=new T.PMREMGenerator(this.renderer)
@@ -127,7 +129,7 @@ export class Lighting {
       room.dispose()
     }
     generator.dispose()
-    this.scene.environmentIntensity=.317
+    this.scene.environmentIntensity=.309
   }
   install(lods:T.Group){
     this.fast=new FastPath(this.scene)

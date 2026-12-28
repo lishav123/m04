@@ -1,0 +1,84 @@
+{
+  "version": "156.0.8078.79",
+  "captures": {
+    "hero": {
+      "frame": 66,
+      "calls": 103,
+      "triangles": 484183,
+      "points": 240,
+      "lines": 0,
+      "ms": 6821,
+      "glError": 0,
+      "s": 6,
+      "speed": 0,
+      "steering": 0,
+      "stage": "pickup",
+      "fare": 0,
+      "elapsed": 0.267
+    },
+    "wave": {
+      "frame": 82,
+      "calls": 80,
+      "triangles": 406133,
+      "points": 240,
+      "lines": 0,
+      "ms": 3307,
+      "glError": 0,
+      "s": 6,
+      "speed": 0,
+      "steering": 0,
+      "stage": "pickup",
+      "fare": 0,
+      "elapsed": 0.267
+    },
+    "cockpit": {
+      "frame": 98,
+      "calls": 107,
+      "triangles": 562501,
+      "points": 240,
+      "lines": 0,
+      "ms": 3974,
+      "glError": 0,
+      "s": 25.668,
+      "speed": 6.766,
+      "steering": -0.074,
+      "stage": "driving",
+      "fare": 21,
+      "elapsed": 7.9
+    },
+    "turn": {
+      "frame": 114,
+      "calls": 110,
+      "triangles": 548813,
+      "points": 240,
+      "lines": 0,
+      "ms": 3832,
+      "glError": 0,
+      "s": 44.242,
+      "speed": 8.135,
+      "steering": 0.174,
+      "stage": "driving",
+      "fare": 27,
+      "elapsed": 10.25
+    },
+    "vista": {
+      "frame": 130,
+      "calls": 108,
+      "triangles": 533973,
+      "points": 240,
+      "lines": 0,
+      "ms": 4274,
+      "glError": 0,
+      "s": 65.131,
+      "speed": 8.2,
+      "steering": -0.005,
+      "stage": "driving",
+      "fare": 34,
+      "elapsed": 12.817
+    }
+  },
+  "errors": [],
+  "warnings": [
+    "using deprecated parameters for the initialization function; pass a single object instead"
+  ]
+}

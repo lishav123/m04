@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
     "assets": "bash scripts/assets.sh",
-    "raster": "asc scripts/cpu/raster.ts -o public/assets/raster.wasm --runtime stub --optimize --noAssert"
+    "raster": "asc scripts/cpu/raster.ts -o public/assets/raster.wasm --runtime stub --optimize --noAssert",
+    "shots": "node scripts/visual.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.19.3",

@@ -19,15 +19,15 @@ export class CameraRig {
     } else {
       c.fov = 56 + narrow*9 + Math.abs(a.speed)*0.4
       if(this.yaw===undefined || snap) this.yaw=a.yaw
-      this.yaw += angleDiff(this.yaw,a.yaw)*(1-Math.exp(-8*dt))
+      this.yaw += angleDiff(this.yaw,a.yaw)*(1-Math.exp(-5.8*dt))
       const yaw = this.yaw
-      const off = -1.79 + narrow*1.12
-      const back = 4.81 + narrow * 1.2 + Math.abs(a.speed)*0.095
+      const off = -2.03 + narrow*1.59
+      const back = 4.57 + narrow * 1.2 + Math.abs(a.speed)*0.095
       const s = a.s - Math.cos(yaw)*back - Math.sin(yaw)*off
       const x = a.x - Math.sin(yaw)*back + Math.cos(yaw)*off
-      const half = width(s)-0.8
-      c.position.set(clamp(x,center(s)-half,center(s)+half),1.58+narrow*.46+0.115*Math.abs(a.speed),-s)
-      c.lookAt(a.x+Math.sin(yaw)*2.01,1.145,-a.s-Math.cos(yaw)*2.01)
+      const half = width(s)-0.5
+      c.position.set(clamp(x,center(s)-half,center(s)+half),1.23+narrow*.69+0.136*Math.abs(a.speed),-s)
+      c.lookAt(a.x+Math.sin(yaw)*2.01,1.01+Math.abs(a.speed)*.018,-a.s-Math.cos(yaw)*2.01)
     }
     c.updateProjectionMatrix()
   }
