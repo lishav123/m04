@@ -1,0 +1,8 @@
+/node_modules/
+/dist/
+/.cloud-cache/
+/.generated/
+/test-results/
+__pycache__/
+*.blend1
+*.log
