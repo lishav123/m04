@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
-    "assets": "bash scripts/assets.sh"
+    "assets": "bash scripts/assets.sh",
+    "raster": "asc scripts/cpu/raster.ts -o public/assets/raster.wasm --runtime stub --optimize --noAssert"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.19.3",
@@ -22,6 +23,7 @@
     "@gltf-transform/functions": "^4.2.1",
     "@types/node": "^24.0.0",
     "@types/three": "0.180.0",
+    "assemblyscript": "^0.28.21",
     "draco3dgltf": "^1.5.7",
     "playwright-core": "^1.55.0",
     "tsx": "^4.20.0",
