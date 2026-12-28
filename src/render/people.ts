@@ -1,0 +1,132 @@
+import * as T from 'three'
+import { clone } from 'three/addons/utils/SkeletonUtils.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
+import type { Game } from '../game'
+import { stride, type Person, type Activity } from '../pedestrians'
+import { approach } from '../street'
+import poses from '../poses.json'
+
+const palettes=[
+  // Kurta, trousers, shawl, complexion tint, hair.
+  [0x108b91,0xffedc9,0xff8524,0xffecd9,0xffeed9],
+  [0xd85d33,0x363b49,0xffca4e,0xe8d9d1,0xefe7e2],
+  [0xf4e4c0,0x875f45,0x218274,0xd7c4bb,0xeee6e2],
+  [0x6f356b,0xe7d3bc,0xf89555,0xf9ddd6,0xe5dbd4],
+  [0x348691,0xf2c476,0x932722,0xf6e4db,0xf6e5df],
+  [0xe8ab2c,0x3e5453,0xad3c23,0xd5c6b8,0xffe8ca],
+  [0xb83a31,0xf7e5cb,0xf68627,0xffeadd,0xe7dbd4],
+  [0x996338,0x553c2f,0xb74c19,0xf5d9c3,0xfceadb],
+]
+type Pose = keyof typeof poses
+const targetRotation=new T.Quaternion()
+
+/** Keep the GLB's clothing layers separate for authoring, then tint and
+ * batch compatible skin streams on each independent cloned armature. */
+export class Actor {
+  root:T.Object3D
+  mesh:T.SkinnedMesh
+  mixer:T.AnimationMixer
+  actions: Record<Activity,T.AnimationAction>
+  private active?:Activity
+  private wardrobe=-1
+  private ranges:{key:string;start:number;end:number}[]=[]
+  private original:T.BufferAttribute
+  private poseBones:{bone:T.Bone;name:keyof typeof poses.Bench}[]
+  constructor(model:GLTF,material:T.MeshStandardMaterial,phase:number,palette:number){
+    this.root=clone(model.scene)
+    this.mixer=new T.AnimationMixer(this.root)
+    this.actions=Object.fromEntries(model.animations.map(clip=>{
+      const action=this.mixer.clipAction(clip)
+      action.time=phase*clip.duration
+      action.play()
+      action.weight=0
+      return [clip.name,action]
+    })) as Record<Activity,T.AnimationAction>
+    const layers:T.SkinnedMesh[]=[]
+    this.root.traverse(m=>{ if(m instanceof T.SkinnedMesh) layers.push(m) })
+    const mesh=this.mesh=layers[0]
+    let start=0
+    for(const layer of layers){
+      const end=start+layer.geometry.attributes.position.count
+      this.ranges.push({key:layer.name,start,end})
+      start=end
+    }
+    mesh.geometry=mergeGeometries(layers.map(m=>m.geometry))
+    mesh.material=material.clone()
+    mesh.name='Wardrobe'
+    mesh.receiveShadow=true;mesh.castShadow=true
+    // A fixed conservative sphere avoids a CPU skin pass for culling.
+    mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.95,0),1.26)
+    this.original=mesh.geometry.getAttribute('color').clone() as T.BufferAttribute
+    for(const layer of layers.slice(1))layer.removeFromParent()
+    this.poseBones=mesh.skeleton.bones.map(bone=>({bone,name:bone.name as keyof typeof poses.Bench}))
+    this.dress(palette)
+  }
+  dress(palette:number){
+    if(palette===this.wardrobe)return
+    this.wardrobe=palette
+    const colors=palettes[palette]
+    const tint:Record<string,number>={Kurta:colors[0],Trousers:colors[1],Scarf:colors[2],Face:colors[3],Hair:colors[4]}
+    const base=this.original,c=this.mesh.geometry.getAttribute('color')
+    for(const {key,start,end} of this.ranges){
+      const shade=new T.Color(tint[key]??0xffffff)
+      if(key==='Hair' && (palette===2||palette===5))shade.multiplyScalar(5)
+      for(let i=start;i<end;i++) c.setXYZ(i,base.getX(i)*shade.r,base.getY(i)*shade.g,base.getZ(i)*shade.b)
+    }
+    c.needsUpdate=true
+  }
+  seat(blend:number,pose:Pose) {
+    for(const {bone,name} of this.poseBones){
+      targetRotation.fromArray(poses[pose][name]).normalize()
+      bone.quaternion.slerp(targetRotation,blend)
+      if(name==='Hips') bone.position.y=T.MathUtils.lerp(bone.position.y,.73,blend)
+    }
+  }
+  update(p:Person,dt:number,fast:boolean,distance:number) {
+    this.root.visible=distance<(fast?31:54)
+    this.root.position.set(p.x,p.y,-p.s)
+    this.root.rotation.y=Math.PI-p.yaw
+    this.root.scale.setScalar(p.height)
+    this.mesh.castShadow=distance<24 && p.seated<.8
+    this.dress(p.palette)
+    if(!this.root.visible) return
+    const kind=p.activity
+    this.actions.Walk.timeScale=p.speed/(stride*p.height)
+    for (const act of ['Idle','Walk','Wave'] as const) {
+      const action=this.actions[act], weight=kind===act?1:0
+      action.weight=this.active && dt>0 ? approach(action.weight,weight,17,dt) : weight
+      // A zero-weight active clip still advances. Freeze feet through a pause.
+      if(action.weight<.001)action.weight=0
+    }
+    this.active=kind
+    this.mixer.update(dt)
+    if(p.seated>0) this.seat(p.seated,'Bench')
+  }
+}
+
+export class Crowd {
+  actors:Actor[]
+  driver:Actor
+  root=new T.Group()
+  constructor(model:GLTF,game:Game,car:T.Group){
+    const material=new T.MeshStandardMaterial({roughness:.85,vertexColors:true,side:T.DoubleSide})
+    this.actors=[...game.people,game.rider].map(p=>{
+      const actor=new Actor(model,material,p.phase,p.palette)
+      this.root.add(actor.root)
+      return actor
+    })
+    this.driver=new Actor(model,material,.41,7)
+    this.driver.seat(1,'Drive')
+    this.driver.root.rotation.y=Math.PI
+    this.driver.root.position.set(0,0,-.107)
+    this.driver.mesh.castShadow=false
+    car.add(this.driver.root)
+  }
+  update(game:Game,dt:number,cockpit:boolean,fast:boolean) {
+    this.driver.root.visible=!cockpit
+    for(const [i,p] of [...game.people,game.rider].entries()) {
+      this.actors[i].update(p,dt,fast,Math.abs(game.auto.s-p.s))
+    }
+  }
+}

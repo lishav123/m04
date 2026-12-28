@@ -2,7 +2,13 @@ import type { Controls } from './auto'
 
 export class Input {
   keys = new Set<string>()
+  private touches = new Map<number,string>()
   onAction: (code:string)=>void = ()=>{}
+  clear() {
+    this.keys.clear()
+    this.touches.clear()
+    document.querySelectorAll('.held').forEach(el=>el.classList.remove('held'))
+  }
   constructor() {
     window.addEventListener('keydown',e=>{
       if(e.ctrlKey || e.metaKey || e.altKey) return
@@ -11,14 +17,39 @@ export class Input {
       if(!e.repeat) this.onAction(e.code)
     })
     window.addEventListener('keyup', e=>this.keys.delete(e.code))
-    window.addEventListener('blur',()=>this.keys.clear())
+    window.addEventListener('blur',()=>this.clear())
+    window.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='touch')document.body.classList.add('touch')
+    })
+  }
+  bind(el:HTMLElement) {
+    const code=el.dataset.key!
+    el.addEventListener('pointerdown',e=>{
+      e.preventDefault()
+      el.setPointerCapture(e.pointerId)
+      el.classList.add('held')
+      this.touches.set(e.pointerId,code)
+      this.onAction(code)
+    })
+    const release=(e:PointerEvent)=>{
+      this.touches.delete(e.pointerId)
+      if(!this.down(code))el.classList.remove('held')
+    }
+    el.addEventListener('pointerup',release)
+    el.addEventListener('pointercancel',release)
+    el.addEventListener('lostpointercapture',release)
+    el.addEventListener('contextmenu',e=>e.preventDefault())
+  }
+  down(code:string) {
+    if(this.keys.has(code))return true
+    for(const value of this.touches.values())if(value===code)return true
+    return false
   }
   read(): Controls {
-    const k = this.keys
     return {
-      drive: Number(k.has('KeyW')||k.has('ArrowUp'))-Number(k.has('KeyS')||k.has('ArrowDown')),
-      steer: Number(k.has('KeyD')||k.has('ArrowRight'))-Number(k.has('KeyA')||k.has('ArrowLeft')),
-      brake: k.has('Space'),
+      drive: Number(this.down('KeyW')||this.down('ArrowUp'))-Number(this.down('KeyS')||this.down('ArrowDown')),
+      steer: Number(this.down('KeyD')||this.down('ArrowRight'))-Number(this.down('KeyA')||this.down('ArrowLeft')),
+      brake: this.down('Space'),
     }
   }
 }

@@ -21,7 +21,7 @@ export class CameraRig {
       if(this.yaw===undefined || snap) this.yaw=a.yaw
       this.yaw += angleDiff(this.yaw,a.yaw)*(1-Math.exp(-8*dt))
       const yaw = this.yaw
-      const off = 1.82 - narrow*1.19
+      const off = -1.79 + narrow*1.12
       const back = 4.81 + narrow * 1.2 + Math.abs(a.speed)*0.095
       const s = a.s - Math.cos(yaw)*back - Math.sin(yaw)*off
       const x = a.x - Math.sin(yaw)*back + Math.cos(yaw)*off
