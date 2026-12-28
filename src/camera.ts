@@ -12,22 +12,22 @@ export class CameraRig {
     const narrow = clamp((1.5-aspect)/0.98,0,1)
     c.rotation.order = 'YXZ'
     if(this.cockpit) {
-      c.fov = 75 + narrow*19
-      c.position.set(a.x + Math.sin(a.yaw)*0.145,1.27 + a.heave, -a.s - Math.cos(a.yaw)*0.145)
-      c.rotation.set(-0.16 + a.pitch*0.7, -a.yaw, a.roll*0.7)
+      c.fov = 84 + narrow*17
+      c.position.set(a.x + Math.sin(a.yaw)*(-0.048),1.213 + a.heave, -a.s - Math.cos(a.yaw)*(-0.048))
+      c.rotation.set(-0.217 + a.pitch*0.7, -a.yaw, a.roll*0.7)
       this.yaw = a.yaw
     } else {
       c.fov = 56 + narrow*9 + Math.abs(a.speed)*0.4
       if(this.yaw===undefined || snap) this.yaw=a.yaw
       this.yaw += angleDiff(this.yaw,a.yaw)*(1-Math.exp(-8*dt))
       const yaw = this.yaw
-      const off = 1.27 - narrow*0.72
-      const back = 4.25 + narrow * 1.32 + Math.abs(a.speed)*0.095
+      const off = 1.82 - narrow*1.19
+      const back = 4.81 + narrow * 1.2 + Math.abs(a.speed)*0.095
       const s = a.s - Math.cos(yaw)*back - Math.sin(yaw)*off
       const x = a.x - Math.sin(yaw)*back + Math.cos(yaw)*off
       const half = width(s)-0.8
-      c.position.set(clamp(x,center(s)-half,center(s)+half),2.02+narrow*0.5+0.04*Math.abs(a.speed),-s)
-      c.lookAt(a.x+Math.sin(yaw)*2.8,1.07,-a.s-Math.cos(yaw)*2.8)
+      c.position.set(clamp(x,center(s)-half,center(s)+half),1.58+narrow*.46+0.115*Math.abs(a.speed),-s)
+      c.lookAt(a.x+Math.sin(yaw)*2.01,1.145,-a.s-Math.cos(yaw)*2.01)
     }
     c.updateProjectionMatrix()
   }

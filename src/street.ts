@@ -69,10 +69,10 @@ export const obstacles: Obstacle[] = []
 function place(kind: Obstacle['kind'], side: Side, positions: number[], offset: number, halfX: number, halfS: number) {
   for (const s of positions) obstacles.push({kind, side, s, x: footway(s,side,offset), halfX,halfS})
 }
-place('chai', -1, [23.9, 75], 0.35, 0.72, 1.24)
-place('chai', 1, [49, 107], 0.35, 0.72, 1.24)
-place('fruit', 1, [10, 34, 84], 0.28, 0.68, 1.12)
-place('fruit', -1, [5, 45, 90], 0.28, 0.68, 1.12)
+place('chai', -1, [5, 23.9, 75], 0.66, 0.72, 1.24)
+place('chai', 1, [49, 107], 0.66, 0.72, 1.24)
+place('fruit', 1, [10, 34, 84], 0.54, 0.68, 1.12)
+place('fruit', -1, [45, 90], 0.54, 0.68, 1.12)
 place('pole', -1, [2, 15.5, 31, 47, 63, 78, 92, 111], 0.93, 0.15, 0.15)
 place('pole', 1, [6, 18.5, 36, 53, 68, 81, 95, 114], 0.94, 0.15, 0.15)
 place('crate', -1, [6.7, 25.6, 43.35, 73.1, 88.2], 0.43, 0.45, 0.44)
