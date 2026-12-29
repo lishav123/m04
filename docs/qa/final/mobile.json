@@ -1,0 +1,129 @@
+{
+  "runId": "mp04-pass-5",
+  "mode": "mobile",
+  "state": "mobile",
+  "requestedState": "mobile",
+  "appliedState": "mobile",
+  "screenshotPath": "docs/qa/final/mobile.png",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "softwareRendered": true
+  },
+  "stats": {
+    "frame": 4,
+    "calls": 60,
+    "triangles": 104621,
+    "points": 240,
+    "lines": 0,
+    "ms": 960,
+    "glError": 0,
+    "s": 29.07,
+    "speed": 7.724,
+    "steering": -0.004,
+    "stage": "driving",
+    "fare": 23,
+    "elapsed": 8.6
+  },
+  "result": {
+    "ok": true,
+    "reason": "nonblank",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 844
+    },
+    "drawingBuffer": {
+      "width": 390,
+      "height": 844
+    },
+    "alphaPixels": 4115,
+    "variance": 255,
+    "colorBuckets": 371,
+    "metrics": {
+      "colorBuckets": 507,
+      "colorEntropyBits": 7.02,
+      "edgeDensity": 0.559,
+      "luminance": {
+        "mean": 96.8,
+        "p5": 26.4,
+        "p95": 203.4,
+        "contrast": 177
+      },
+      "dominantColorShare": 0.058,
+      "nonBackgroundShare": 0.942
+    },
+    "renderBudget": {
+      "tier": "mobile",
+      "note": "starting-point budget; adjust per game and document overrides",
+      "rows": [
+        {
+          "metric": "calls",
+          "actual": 60,
+          "limit": 150,
+          "ok": true
+        },
+        {
+          "metric": "triangles",
+          "actual": 104621,
+          "limit": 300000,
+          "ok": true
+        },
+        {
+          "metric": "geometries",
+          "actual": 63,
+          "limit": 200,
+          "ok": true
+        },
+        {
+          "metric": "textures",
+          "actual": 27,
+          "limit": 40,
+          "ok": true
+        }
+      ],
+      "withinBudget": true
+    },
+    "diagnostics": {
+      "renderer": {
+        "frame": 4,
+        "calls": 60,
+        "triangles": 104621,
+        "points": 240,
+        "lines": 0,
+        "geometries": 63,
+        "textures": 27,
+        "materials": 62,
+        "shadowMap": 768,
+        "shadowLights": 1,
+        "resolution": [
+          390,
+          844
+        ],
+        "postPasses": 1
+      },
+      "physics": {
+        "engine": "Rapier",
+        "timestep": 0.01666666753590107,
+        "bodies": 1,
+        "colliders": 200,
+        "sensors": 0,
+        "ccdBodies": 1
+      },
+      "stage": "driving",
+      "quality": "performance",
+      "camera": "chase",
+      "position": [
+        0.4244208624368882,
+        3.0428125203412986,
+        -22.672127777681744
+      ],
+      "fov": 68.08947712715856,
+      "passenger": "Idle",
+      "cockpitMirrors": 0
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "runId": "mp04-pass-5",
+  "version": "156.0.8078.79",
+  "captures": {
+    "hero": {
+      "frame": 68,
+      "calls": 98,
+      "triangles": 565222,
+      "points": 240,
+      "lines": 0,
+      "ms": 12285,
+      "glError": 0,
+      "s": 6,
+      "speed": 0,
+      "steering": 0,
+      "stage": "pickup",
+      "fare": 0,
+      "elapsed": 0.267
+    },
+    "wave": {
+      "frame": 85,
+      "calls": 77,
+      "triangles": 344291,
+      "points": 240,
+      "lines": 0,
+      "ms": 10498,
+      "glError": 0,
+      "s": 6,
+      "speed": 0,
+      "steering": 0,
+      "stage": "pickup",
+      "fare": 0,
+      "elapsed": 0.267
+    },
+    "cockpit": {
+      "frame": 104,
+      "calls": 101,
+      "triangles": 660909,
+      "points": 240,
+      "lines": 0,
+      "ms": 7366,
+      "glError": 0,
+      "s": 25.668,
+      "speed": 6.766,
+      "steering": -0.074,
+      "stage": "driving",
+      "fare": 21,
+      "elapsed": 8.4
+    },
+    "turn": {
+      "frame": 121,
+      "calls": 97,
+      "triangles": 570794,
+      "points": 240,
+      "lines": 0,
+      "ms": 7860,
+      "glError": 0,
+      "s": 44.242,
+      "speed": 8.135,
+      "steering": 0.174,
+      "stage": "driving",
+      "fare": 27,
+      "elapsed": 10.75
+    },
+    "vista": {
+      "frame": 138,
+      "calls": 95,
+      "triangles": 574194,
+      "points": 240,
+      "lines": 0,
+      "ms": 8583,
+      "glError": 0,
+      "s": 65.131,
+      "speed": 8.2,
+      "steering": -0.005,
+      "stage": "driving",
+      "fare": 34,
+      "elapsed": 13.317
+    },
+    "mobile": {
+      "frame": 4,
+      "calls": 60,
+      "triangles": 104621,
+      "points": 240,
+      "lines": 0,
+      "ms": 960,
+      "glError": 0,
+      "s": 29.07,
+      "speed": 7.724,
+      "steering": -0.004,
+      "stage": "driving",
+      "fare": 23,
+      "elapsed": 8.6
+    }
+  },
+  "errors": [],
+  "warnings": [
+    "using deprecated parameters for the initialization function; pass a single object instead"
+  ]
+}

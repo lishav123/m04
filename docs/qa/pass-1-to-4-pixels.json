@@ -1,0 +1,270 @@
+{
+  "1": {
+    "hero": {
+      "colorBuckets": 437,
+      "colorEntropyBits": 7.22,
+      "edgeDensity": 0.624,
+      "luminance": {
+        "mean": 88.3,
+        "p5": 22.8,
+        "p95": 206.5,
+        "contrast": 183.6
+      },
+      "dominantColorShare": 0.051,
+      "nonBackgroundShare": 0.949
+    },
+    "cockpit": {
+      "colorBuckets": 374,
+      "colorEntropyBits": 6.04,
+      "edgeDensity": 0.467,
+      "luminance": {
+        "mean": 63.5,
+        "p5": 8.4,
+        "p95": 156.8,
+        "contrast": 148.4
+      },
+      "dominantColorShare": 0.115,
+      "nonBackgroundShare": 0.885
+    },
+    "vista": {
+      "colorBuckets": 427,
+      "colorEntropyBits": 7.07,
+      "edgeDensity": 0.675,
+      "luminance": {
+        "mean": 90.3,
+        "p5": 12,
+        "p95": 218.1,
+        "contrast": 206
+      },
+      "dominantColorShare": 0.045,
+      "nonBackgroundShare": 0.955
+    },
+    "wave": {
+      "colorBuckets": 316,
+      "colorEntropyBits": 6.26,
+      "edgeDensity": 0.511,
+      "luminance": {
+        "mean": 72.3,
+        "p5": 19.7,
+        "p95": 165.2,
+        "contrast": 145.5
+      },
+      "dominantColorShare": 0.092,
+      "nonBackgroundShare": 0.908
+    },
+    "turn": {
+      "colorBuckets": 492,
+      "colorEntropyBits": 7.07,
+      "edgeDensity": 0.62,
+      "luminance": {
+        "mean": 74,
+        "p5": 15.8,
+        "p95": 180.6,
+        "contrast": 164.8
+      },
+      "dominantColorShare": 0.053,
+      "nonBackgroundShare": 0.947
+    }
+  },
+  "2": {
+    "hero": {
+      "colorBuckets": 448,
+      "colorEntropyBits": 7.13,
+      "edgeDensity": 0.578,
+      "luminance": {
+        "mean": 84.3,
+        "p5": 21.6,
+        "p95": 198,
+        "contrast": 176.3
+      },
+      "dominantColorShare": 0.062,
+      "nonBackgroundShare": 0.938
+    },
+    "cockpit": {
+      "colorBuckets": 376,
+      "colorEntropyBits": 5.76,
+      "edgeDensity": 0.478,
+      "luminance": {
+        "mean": 55.8,
+        "p5": 7.8,
+        "p95": 151.7,
+        "contrast": 143.9
+      },
+      "dominantColorShare": 0.158,
+      "nonBackgroundShare": 0.842
+    },
+    "vista": {
+      "colorBuckets": 445,
+      "colorEntropyBits": 7.19,
+      "edgeDensity": 0.668,
+      "luminance": {
+        "mean": 88.2,
+        "p5": 12.4,
+        "p95": 204.4,
+        "contrast": 192
+      },
+      "dominantColorShare": 0.043,
+      "nonBackgroundShare": 0.957
+    },
+    "wave": {
+      "colorBuckets": 331,
+      "colorEntropyBits": 6.29,
+      "edgeDensity": 0.474,
+      "luminance": {
+        "mean": 72.5,
+        "p5": 19.9,
+        "p95": 166.7,
+        "contrast": 146.8
+      },
+      "dominantColorShare": 0.104,
+      "nonBackgroundShare": 0.896
+    },
+    "turn": {
+      "colorBuckets": 496,
+      "colorEntropyBits": 6.99,
+      "edgeDensity": 0.582,
+      "luminance": {
+        "mean": 72.1,
+        "p5": 15.7,
+        "p95": 176.7,
+        "contrast": 161
+      },
+      "dominantColorShare": 0.062,
+      "nonBackgroundShare": 0.938
+    }
+  },
+  "3": {
+    "hero": {
+      "colorBuckets": 449,
+      "colorEntropyBits": 7.23,
+      "edgeDensity": 0.603,
+      "luminance": {
+        "mean": 85.7,
+        "p5": 21.8,
+        "p95": 198,
+        "contrast": 176.1
+      },
+      "dominantColorShare": 0.062,
+      "nonBackgroundShare": 0.938
+    },
+    "cockpit": {
+      "colorBuckets": 374,
+      "colorEntropyBits": 5.92,
+      "edgeDensity": 0.48,
+      "luminance": {
+        "mean": 55.8,
+        "p5": 7.8,
+        "p95": 152,
+        "contrast": 144.2
+      },
+      "dominantColorShare": 0.158,
+      "nonBackgroundShare": 0.842
+    },
+    "vista": {
+      "colorBuckets": 463,
+      "colorEntropyBits": 7.3,
+      "edgeDensity": 0.674,
+      "luminance": {
+        "mean": 87.5,
+        "p5": 13.4,
+        "p95": 204.4,
+        "contrast": 191
+      },
+      "dominantColorShare": 0.041,
+      "nonBackgroundShare": 0.959
+    },
+    "wave": {
+      "colorBuckets": 335,
+      "colorEntropyBits": 6.36,
+      "edgeDensity": 0.506,
+      "luminance": {
+        "mean": 73.3,
+        "p5": 20.2,
+        "p95": 166.3,
+        "contrast": 146.1
+      },
+      "dominantColorShare": 0.104,
+      "nonBackgroundShare": 0.896
+    },
+    "turn": {
+      "colorBuckets": 493,
+      "colorEntropyBits": 6.97,
+      "edgeDensity": 0.584,
+      "luminance": {
+        "mean": 71.8,
+        "p5": 15.5,
+        "p95": 176.6,
+        "contrast": 161.1
+      },
+      "dominantColorShare": 0.062,
+      "nonBackgroundShare": 0.938
+    }
+  },
+  "4": {
+    "hero": {
+      "colorBuckets": 452,
+      "colorEntropyBits": 7.26,
+      "edgeDensity": 0.602,
+      "luminance": {
+        "mean": 86.2,
+        "p5": 22.5,
+        "p95": 196.8,
+        "contrast": 174.2
+      },
+      "dominantColorShare": 0.062,
+      "nonBackgroundShare": 0.938
+    },
+    "cockpit": {
+      "colorBuckets": 378,
+      "colorEntropyBits": 6.02,
+      "edgeDensity": 0.472,
+      "luminance": {
+        "mean": 56.4,
+        "p5": 8.1,
+        "p95": 151.7,
+        "contrast": 143.7
+      },
+      "dominantColorShare": 0.154,
+      "nonBackgroundShare": 0.846
+    },
+    "vista": {
+      "colorBuckets": 494,
+      "colorEntropyBits": 7.37,
+      "edgeDensity": 0.679,
+      "luminance": {
+        "mean": 87.3,
+        "p5": 13.4,
+        "p95": 197.1,
+        "contrast": 183.7
+      },
+      "dominantColorShare": 0.042,
+      "nonBackgroundShare": 0.958
+    },
+    "wave": {
+      "colorBuckets": 342,
+      "colorEntropyBits": 6.37,
+      "edgeDensity": 0.505,
+      "luminance": {
+        "mean": 73.8,
+        "p5": 20.2,
+        "p95": 166.6,
+        "contrast": 146.4
+      },
+      "dominantColorShare": 0.099,
+      "nonBackgroundShare": 0.901
+    },
+    "turn": {
+      "colorBuckets": 493,
+      "colorEntropyBits": 6.97,
+      "edgeDensity": 0.583,
+      "luminance": {
+        "mean": 71.7,
+        "p5": 15.6,
+        "p95": 175.9,
+        "contrast": 160.3
+      },
+      "dominantColorShare": 0.074,
+      "nonBackgroundShare": 0.926
+    }
+  }
+}

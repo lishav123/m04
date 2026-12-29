@@ -1,0 +1,106 @@
+{
+  "horizontalAnkleMotionMetres": {
+    "steady": {
+      "intervals": 5777,
+      "median": 5.855778609188306e-9,
+      "p95": 2.635582791398844e-8,
+      "max": 0.007416758417934034
+    },
+    "crossfade": {
+      "intervals": 261,
+      "median": 0.003681805426639773,
+      "p95": 0.03328557599872737,
+      "max": 0.06528580372696266
+    },
+    "maxStanceDrift": 0.03251592787433782
+  },
+  "frames": 1200,
+  "seconds": 20,
+  "actorFrames": 8400,
+  "vertices": 91102800,
+  "wallHits": 0,
+  "propHits": 0,
+  "minWall": 0.23175422078311492,
+  "minProp": 0.1253246183932392,
+  "lowest": 0.0002999999999997449,
+  "highest": 0.0003000000000002029,
+  "actors": [
+    {
+      "id": 0,
+      "vertices": 10340400,
+      "wallHits": 0,
+      "propHits": 0,
+      "minWall": 0.24696045142634926,
+      "minProp": 0.8583213093227545,
+      "lowest": 0.0002999999999998004,
+      "highest": 0.000300000000000189,
+      "highestFrame": 454
+    },
+    {
+      "id": 1,
+      "vertices": 15663600,
+      "wallHits": 0,
+      "propHits": 0,
+      "minWall": 0.3186145510183662,
+      "minProp": 0.8660925101018413,
+      "lowest": 0.0002999999999997449,
+      "highest": 0.0003000000000001751,
+      "highestFrame": 397
+    },
+    {
+      "id": 2,
+      "vertices": 13460400,
+      "wallHits": 0,
+      "propHits": 0,
+      "minWall": 0.23175422078311492,
+      "minProp": 0.8373663419411108,
+      "lowest": 0.00029999999999977267,
+      "highest": 0.000300000000000189,
+      "highestFrame": 506
+    },
+    {
+      "id": 3,
+      "vertices": 10340400,
+      "wallHits": 0,
+      "propHits": 0,
+      "minWall": 0.29595232127721705,
+      "minProp": 0.9317047407680923,
+      "lowest": 0.00029999999999977267,
+      "highest": 0.0003000000000002029,
+      "highestFrame": 173
+    },
+    {
+      "id": 4,
+      "vertices": 15086400,
+      "wallHits": 0,
+      "propHits": 0,
+      "minWall": 0.23768018225197185,
+      "minProp": 0.1253246183932392,
+      "lowest": 0.00029999999999977267,
+      "highest": 0.000300000000000189,
+      "highestFrame": 475
+    },
+    {
+      "id": 5,
+      "vertices": 13328400,
+      "wallHits": 0,
+      "propHits": 0,
+      "minWall": 0.3433504396751088,
+      "minProp": 0.16519862181837644,
+      "lowest": 0.00029999999999977267,
+      "highest": 0.0003000000000002029,
+      "highestFrame": 869
+    },
+    {
+      "id": 6,
+      "vertices": 12883200,
+      "wallHits": 0,
+      "propHits": 0,
+      "minWall": 0.25310701568815563,
+      "minProp": null,
+      "lowest": 0.00029999999999977267,
+      "highest": 0.0003000000000001335,
+      "highestFrame": 17
+    }
+  ]
+}

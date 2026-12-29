@@ -87,8 +87,13 @@ street noise. No recorded speech or music.
 
 Judge form and proportions first, surface response second, light and shadow
 third, then apply subtle post effects. Compare fixed 1280×720 WebGL frames,
-including ordinary active play. The requested named skill files weren't
-available in this workspace. The replacement rubric scores 0 (broken) to
-3 (strong) in each of silhouette, architectural specificity, surface detail,
+including ordinary active play. The named skills were absent at
+project start. The provisional rubric scored 0 (broken) to 3 (strong)
+in each of silhouette, architectural specificity, surface detail,
 light, grounding, depth, composition, people and motion, UI readability,
 and runtime integrity. Keep actual counts and timings separate from opinion.
+
+The [review log](qa/README.md) records the published ten-category scorecard
+used once the skills and calibration images were available. The
+[evidence report](../artifacts/final-evidence.md) identifies what was
+tested, the fallback geography and lighting, and remaining limitations.

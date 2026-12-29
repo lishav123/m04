@@ -1,0 +1,135 @@
+{
+  "base": "/m04/",
+  "errors": [],
+  "warnings": [
+    "using deprecated parameters for the initialization function; pass a single object instead"
+  ],
+  "devices": [
+    {
+      "touchscreen": false,
+      "renderer": "webgl2",
+      "controls": "keyboard",
+      "forwardKmh": 5,
+      "brakedKmh": 0,
+      "reverseKmh": 5,
+      "realignedKmh": 0,
+      "glError": 0,
+      "requests": 42
+    },
+    {
+      "touchscreen": true,
+      "renderer": "webgl2",
+      "controls": "touch",
+      "simultaneous": [
+        "KeyA",
+        "KeyW"
+      ],
+      "forwardKmh": 6,
+      "brakedKmh": 0,
+      "glError": 0,
+      "requests": 42
+    },
+    {
+      "touchscreen": true,
+      "renderer": "cpu",
+      "controls": "touch",
+      "detail": [
+        "High",
+        "Performance",
+        "High",
+        "Performance"
+      ],
+      "simultaneous": [
+        "KeyA",
+        "KeyW"
+      ],
+      "forwardKmh": 5,
+      "brakedKmh": 0,
+      "requests": 44
+    }
+  ],
+  "layouts": [
+    {
+      "viewport": [
+        1280,
+        720
+      ],
+      "buttons": 3,
+      "minimum": 49,
+      "issues": []
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "buttons": 9,
+      "minimum": 44,
+      "issues": []
+    },
+    {
+      "viewport": [
+        320,
+        568
+      ],
+      "buttons": 9,
+      "minimum": 44,
+      "issues": []
+    },
+    {
+      "viewport": [
+        360,
+        650
+      ],
+      "buttons": 9,
+      "minimum": 44,
+      "issues": []
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "buttons": 9,
+      "minimum": 44,
+      "issues": []
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "buttons": 9,
+      "minimum": 44,
+      "issues": []
+    },
+    {
+      "viewport": [
+        568,
+        320
+      ],
+      "buttons": 9,
+      "minimum": 44,
+      "issues": []
+    },
+    {
+      "viewport": [
+        621,
+        330
+      ],
+      "buttons": 9,
+      "minimum": 44,
+      "issues": []
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "buttons": 9,
+      "minimum": 44,
+      "issues": []
+    }
+  ],
+  "version": "156.0.8078.79"
+}

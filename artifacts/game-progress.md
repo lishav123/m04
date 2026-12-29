@@ -21,7 +21,7 @@ Driving through a marker earns nothing. The player can retry without
 restarting the browser. A guided turn shows the opposite direction.
 
 Start at 6 m. The open side of the auto faces a passenger at 20 m with a
-tea seller nearby. Keep left through the fruit carts and shallow bends.
+tea stall nearby. Keep left through the fruit carts and shallow bends.
 The minaret marks the direction of the 99 m destination. Turn and collect
 another rider at 77 m on the other curb, then return to 14.5 m. Interactive
 targets alternate as long as the player drives. The cockpit shows the fare
@@ -29,14 +29,25 @@ and the chase view shows the full vehicle and contact points.
 
 ## Work log
 
-- Phases 1–5 are in local commits. All art, rigging, audio synthesis and
-  simulation were built locally. No paid assets or external generation jobs.
-- The first four rounds are in [the QA log](../docs/qa/README.md). The
-  specified skill files were initially absent. During the final review the
-  two public skill repositories named in the cloud setup became reachable.
-  Their director, graphics, gameplay, UI and Blender guidance now inform
-  review. Apply the published scorecard retrospectively to the saved images.
-- Phase 6 in progress. Finish the rolled cuff, grip, market signs, sightline,
-  road, mobile layout and CPU checks. Capture the fifth and last fixed set.
-- Remaining delivery work includes the production build under `/m04/`,
-  Pages workflow, asset notices, screenshots, timings and test report.
+| Phase | Outcome |
+| --- | --- |
+| 1 | Wrote the art bible. Set up TypeScript, Vite, WebGL2 and Rapier. |
+| 2 | Drove two consecutive fares on a 60 Hz physics step. Protected the sidewalks and reserved access beside the two stops. |
+| 3 | Built the auto and weighted adult rig. Checked the Blender turntable, walking stride and wave before integration. |
+| 4 | Built six architectural modules, stalls and a skyline. Added weathered lettering, road maps, moving shadows and golden-hour lighting. |
+| 5 | Integrated cloned actors, a driver, camera controls, working instruments, touch HUD, sound and a CPU fallback. |
+| 6 | Reviewed [five visual passes](../docs/qa/README.md). Verified ride input and timing, then corrected a short planted-foot slip when yielding and pivoting. Rechecked the complete street and recorded a fresh ride. |
+| 7 | Configured the production base and Pages workflow, checked inputs under that base and included [asset notices](../LICENSES.md). |
+
+## Handoff
+
+The selected repository is **m04**. All models, textures and sounds were
+made locally. No generation service, paid key or pending asset job is
+needed. The recorded version uses the authored street and procedural
+environment because the optional source cache was empty. The
+[final report](final-evidence.md) lists commands, test outputs, image
+comparisons, timings, remaining visual weaknesses and next upgrades.
+
+The local release is ready to review. Publishing the game requires enabling
+Pages and pushing the work to the selected GitHub repository. See
+[deployment instructions](../README.md#build-and-deploy-to-github-pages).

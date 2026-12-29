@@ -1,0 +1,100 @@
+{
+  "errors": [],
+  "warnings": [
+    "using deprecated parameters for the initialization function; pass a single object instead"
+  ],
+  "positions": 1560,
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "touch": true,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "touch": true,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 621,
+      "height": 330,
+      "touch": true,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "touch": true,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "touch": true,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 852,
+      "height": 393,
+      "touch": true,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "touch": true,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "touch": true,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "touch": false,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 768,
+      "height": 450,
+      "touch": false,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 950,
+      "height": 620,
+      "touch": false,
+      "positions": 120,
+      "issues": {}
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "touch": false,
+      "positions": 120,
+      "issues": {}
+    }
+  ]
+}

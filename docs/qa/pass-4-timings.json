@@ -1,0 +1,426 @@
+{
+  "errors": [],
+  "warnings": [
+    "using deprecated parameters for the initialization function; pass a single object instead"
+  ],
+  "scenes": {
+    "high": {
+      "renderTarget": [
+        1280,
+        720
+      ],
+      "stage": "driving",
+      "speed": 7.76,
+      "frames": 8,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "errors": 0,
+      "meanMs": 4038.89,
+      "fps": 0.25,
+      "meanCalls": 112.8,
+      "meanTriangles": 541455,
+      "maxCalls": 114,
+      "maxTriangles": 553984,
+      "samples": [
+        {
+          "ms": 3475.8,
+          "calls": 112,
+          "triangles": 535098
+        },
+        {
+          "ms": 4064.7,
+          "calls": 112,
+          "triangles": 535098
+        },
+        {
+          "ms": 3956.9,
+          "calls": 112,
+          "triangles": 535106
+        },
+        {
+          "ms": 3494.7,
+          "calls": 112,
+          "triangles": 535044
+        },
+        {
+          "ms": 3724.6,
+          "calls": 112,
+          "triangles": 535102
+        },
+        {
+          "ms": 4492.4,
+          "calls": 114,
+          "triangles": 553984
+        },
+        {
+          "ms": 4104.5,
+          "calls": 114,
+          "triangles": 551130
+        },
+        {
+          "ms": 4997.5,
+          "calls": 114,
+          "triangles": 551074
+        }
+      ]
+    },
+    "performance": {
+      "renderTarget": [
+        623,
+        350
+      ],
+      "stage": "driving",
+      "speed": 8.03,
+      "frames": 32,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "errors": 0,
+      "meanMs": 253.18,
+      "fps": 3.95,
+      "meanCalls": 82.3,
+      "meanTriangles": 146721,
+      "maxCalls": 98,
+      "maxTriangles": 189853,
+      "samples": [
+        {
+          "ms": 819.5,
+          "calls": 96,
+          "triangles": 189853
+        },
+        {
+          "ms": 376.6,
+          "calls": 73,
+          "triangles": 129620
+        },
+        {
+          "ms": 201.7,
+          "calls": 73,
+          "triangles": 129539
+        },
+        {
+          "ms": 293.2,
+          "calls": 96,
+          "triangles": 189669
+        },
+        {
+          "ms": 209.9,
+          "calls": 73,
+          "triangles": 129523
+        },
+        {
+          "ms": 250,
+          "calls": 75,
+          "triangles": 129573
+        },
+        {
+          "ms": 235.9,
+          "calls": 98,
+          "triangles": 180391
+        },
+        {
+          "ms": 166.7,
+          "calls": 75,
+          "triangles": 129493
+        },
+        {
+          "ms": 154.2,
+          "calls": 75,
+          "triangles": 129477
+        },
+        {
+          "ms": 249.5,
+          "calls": 98,
+          "triangles": 180303
+        },
+        {
+          "ms": 190.9,
+          "calls": 75,
+          "triangles": 129565
+        },
+        {
+          "ms": 286.6,
+          "calls": 75,
+          "triangles": 129565
+        },
+        {
+          "ms": 276.8,
+          "calls": 98,
+          "triangles": 180335
+        },
+        {
+          "ms": 168.2,
+          "calls": 75,
+          "triangles": 127734
+        },
+        {
+          "ms": 265.5,
+          "calls": 75,
+          "triangles": 127243
+        },
+        {
+          "ms": 227.8,
+          "calls": 98,
+          "triangles": 176264
+        },
+        {
+          "ms": 199.1,
+          "calls": 75,
+          "triangles": 127189
+        },
+        {
+          "ms": 176.5,
+          "calls": 75,
+          "triangles": 127173
+        },
+        {
+          "ms": 212,
+          "calls": 98,
+          "triangles": 176168
+        },
+        {
+          "ms": 210.7,
+          "calls": 75,
+          "triangles": 127213
+        },
+        {
+          "ms": 351.4,
+          "calls": 75,
+          "triangles": 127197
+        },
+        {
+          "ms": 219.8,
+          "calls": 98,
+          "triangles": 176152
+        },
+        {
+          "ms": 506,
+          "calls": 75,
+          "triangles": 127179
+        },
+        {
+          "ms": 287.3,
+          "calls": 75,
+          "triangles": 128994
+        },
+        {
+          "ms": 199.1,
+          "calls": 98,
+          "triangles": 180382
+        },
+        {
+          "ms": 220.7,
+          "calls": 75,
+          "triangles": 129204
+        },
+        {
+          "ms": 178.8,
+          "calls": 75,
+          "triangles": 129212
+        },
+        {
+          "ms": 225.7,
+          "calls": 98,
+          "triangles": 180841
+        },
+        {
+          "ms": 218.2,
+          "calls": 73,
+          "triangles": 129747
+        },
+        {
+          "ms": 178.6,
+          "calls": 73,
+          "triangles": 129749
+        },
+        {
+          "ms": 188.8,
+          "calls": 96,
+          "triangles": 180783
+        },
+        {
+          "ms": 156.2,
+          "calls": 73,
+          "triangles": 129749
+        }
+      ]
+    },
+    "cpu": {
+      "renderTarget": [
+        623,
+        350
+      ],
+      "stage": "driving",
+      "speed": 8.03,
+      "frames": 32,
+      "renderer": "WebAssembly / Canvas2D",
+      "errors": 0,
+      "meanMs": 73.51,
+      "fps": 13.6,
+      "meanCalls": 74.7,
+      "meanTriangles": 144687,
+      "maxCalls": 75,
+      "maxTriangles": 153125,
+      "samples": [
+        {
+          "ms": 71.6,
+          "calls": 74,
+          "triangles": 153091
+        },
+        {
+          "ms": 59.3,
+          "calls": 74,
+          "triangles": 153125
+        },
+        {
+          "ms": 55.6,
+          "calls": 74,
+          "triangles": 153107
+        },
+        {
+          "ms": 55.4,
+          "calls": 74,
+          "triangles": 153123
+        },
+        {
+          "ms": 67.3,
+          "calls": 74,
+          "triangles": 153077
+        },
+        {
+          "ms": 66.3,
+          "calls": 75,
+          "triangles": 153119
+        },
+        {
+          "ms": 64.2,
+          "calls": 75,
+          "triangles": 143733
+        },
+        {
+          "ms": 110.6,
+          "calls": 75,
+          "triangles": 143733
+        },
+        {
+          "ms": 150.3,
+          "calls": 75,
+          "triangles": 143673
+        },
+        {
+          "ms": 77,
+          "calls": 75,
+          "triangles": 143663
+        },
+        {
+          "ms": 60,
+          "calls": 75,
+          "triangles": 143703
+        },
+        {
+          "ms": 81.9,
+          "calls": 75,
+          "triangles": 143655
+        },
+        {
+          "ms": 92.3,
+          "calls": 75,
+          "triangles": 143623
+        },
+        {
+          "ms": 58.5,
+          "calls": 75,
+          "triangles": 142929
+        },
+        {
+          "ms": 60.3,
+          "calls": 75,
+          "triangles": 141336
+        },
+        {
+          "ms": 47.2,
+          "calls": 75,
+          "triangles": 141223
+        },
+        {
+          "ms": 49.2,
+          "calls": 75,
+          "triangles": 141221
+        },
+        {
+          "ms": 58.7,
+          "calls": 75,
+          "triangles": 141157
+        },
+        {
+          "ms": 106.7,
+          "calls": 75,
+          "triangles": 141133
+        },
+        {
+          "ms": 71.5,
+          "calls": 75,
+          "triangles": 141173
+        },
+        {
+          "ms": 63.8,
+          "calls": 75,
+          "triangles": 141133
+        },
+        {
+          "ms": 193.7,
+          "calls": 75,
+          "triangles": 141139
+        },
+        {
+          "ms": 49.3,
+          "calls": 75,
+          "triangles": 141171
+        },
+        {
+          "ms": 57.4,
+          "calls": 75,
+          "triangles": 142986
+        },
+        {
+          "ms": 88.3,
+          "calls": 75,
+          "triangles": 143339
+        },
+        {
+          "ms": 58.6,
+          "calls": 75,
+          "triangles": 143339
+        },
+        {
+          "ms": 55,
+          "calls": 75,
+          "triangles": 143323
+        },
+        {
+          "ms": 55.1,
+          "calls": 75,
+          "triangles": 143822
+        },
+        {
+          "ms": 59.8,
+          "calls": 74,
+          "triangles": 143812
+        },
+        {
+          "ms": 57.3,
+          "calls": 74,
+          "triangles": 143806
+        },
+        {
+          "ms": 68.4,
+          "calls": 74,
+          "triangles": 143766
+        },
+        {
+          "ms": 81.6,
+          "calls": 74,
+          "triangles": 143766
+        }
+      ]
+    }
+  },
+  "version": "156.0.8078.79"
+}

@@ -1,0 +1,250 @@
+{
+  "base": "/m04/",
+  "errors": [],
+  "warnings": [
+    "using deprecated parameters for the initialization function; pass a single object instead"
+  ],
+  "rides": [
+    {
+      "renderer": "cpu",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "controls": "touch",
+      "events": [
+        {
+          "at": 0.199,
+          "task": "Pick up passenger",
+          "location": "Old Bhopal",
+          "fare": "₹0",
+          "cash": "₹0",
+          "speed": 0,
+          "clock": "05:26",
+          "fuel": "100%"
+        },
+        {
+          "at": 3.907,
+          "task": "Boarding…",
+          "location": "Old Bhopal",
+          "fare": "₹0",
+          "cash": "₹0",
+          "speed": 0,
+          "clock": "05:26",
+          "fuel": "100%"
+        },
+        {
+          "at": 6.998,
+          "task": "Drop off passenger",
+          "location": "Moti Chowk",
+          "fare": "₹20",
+          "cash": "₹0",
+          "speed": 0,
+          "clock": "05:26",
+          "fuel": "100%"
+        },
+        {
+          "at": 18.843,
+          "task": "Dropping off…",
+          "location": "Moti Chowk",
+          "fare": "₹45",
+          "cash": "₹0",
+          "speed": 0,
+          "clock": "05:28",
+          "fuel": "95%"
+        },
+        {
+          "at": 21.64,
+          "task": "Fare collected",
+          "location": "Old Bhopal",
+          "fare": "₹45",
+          "cash": "₹45",
+          "speed": 0,
+          "clock": "05:28",
+          "fuel": "95%"
+        },
+        {
+          "at": 24.435,
+          "task": "Pick up passenger",
+          "location": "Old Bhopal",
+          "fare": "₹0",
+          "cash": "₹45",
+          "speed": 0,
+          "clock": "05:28",
+          "fuel": "95%"
+        },
+        {
+          "at": 29.075,
+          "task": "Boarding…",
+          "location": "Old Bhopal",
+          "fare": "₹0",
+          "cash": "₹45",
+          "speed": 0,
+          "clock": "05:29",
+          "fuel": "94%"
+        },
+        {
+          "at": 32.56,
+          "task": "Drop off passenger",
+          "location": "Chai Bazaar",
+          "fare": "₹20",
+          "cash": "₹45",
+          "speed": 0,
+          "clock": "05:29",
+          "fuel": "94%"
+        },
+        {
+          "at": 42.217,
+          "task": "Dropping off…",
+          "location": "Chai Bazaar",
+          "fare": "₹39",
+          "cash": "₹45",
+          "speed": 0,
+          "clock": "05:30",
+          "fuel": "91%"
+        },
+        {
+          "at": 45.534,
+          "task": "Fare collected",
+          "location": "Old Bhopal",
+          "fare": "₹39",
+          "cash": "₹84",
+          "speed": 0,
+          "clock": "05:31",
+          "fuel": "91%"
+        },
+        {
+          "at": 48.135,
+          "task": "Pick up passenger",
+          "location": "Old Bhopal",
+          "fare": "₹0",
+          "cash": "₹84",
+          "speed": 0,
+          "clock": "05:31",
+          "fuel": "91%"
+        }
+      ]
+    },
+    {
+      "renderer": "webgl2",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "controls": "keyboard",
+      "events": [
+        {
+          "at": 0.014,
+          "task": "Pick up passenger",
+          "location": "Old Bhopal",
+          "fare": "₹0",
+          "cash": "₹0",
+          "speed": 0,
+          "clock": "05:26",
+          "fuel": "100%"
+        },
+        {
+          "at": 4.35,
+          "task": "Boarding…",
+          "location": "Old Bhopal",
+          "fare": "₹0",
+          "cash": "₹0",
+          "speed": 0,
+          "clock": "05:26",
+          "fuel": "100%"
+        },
+        {
+          "at": 7.422,
+          "task": "Drop off passenger",
+          "location": "Moti Chowk",
+          "fare": "₹20",
+          "cash": "₹0",
+          "speed": 0,
+          "clock": "05:26",
+          "fuel": "100%"
+        },
+        {
+          "at": 19.258,
+          "task": "Dropping off…",
+          "location": "Moti Chowk",
+          "fare": "₹45",
+          "cash": "₹0",
+          "speed": 0,
+          "clock": "05:28",
+          "fuel": "96%"
+        },
+        {
+          "at": 22.883,
+          "task": "Fare collected",
+          "location": "Old Bhopal",
+          "fare": "₹45",
+          "cash": "₹45",
+          "speed": 0,
+          "clock": "05:28",
+          "fuel": "96%"
+        },
+        {
+          "at": 25.44,
+          "task": "Pick up passenger",
+          "location": "Old Bhopal",
+          "fare": "₹0",
+          "cash": "₹45",
+          "speed": 0,
+          "clock": "05:28",
+          "fuel": "96%"
+        },
+        {
+          "at": 29.701,
+          "task": "Boarding…",
+          "location": "Old Bhopal",
+          "fare": "₹0",
+          "cash": "₹45",
+          "speed": 0,
+          "clock": "05:29",
+          "fuel": "94%"
+        },
+        {
+          "at": 33.728,
+          "task": "Drop off passenger",
+          "location": "Chai Bazaar",
+          "fare": "₹20",
+          "cash": "₹45",
+          "speed": 0,
+          "clock": "05:29",
+          "fuel": "94%"
+        },
+        {
+          "at": 46.073,
+          "task": "Dropping off…",
+          "location": "Chai Bazaar",
+          "fare": "₹40",
+          "cash": "₹45",
+          "speed": 0,
+          "clock": "05:30",
+          "fuel": "91%"
+        },
+        {
+          "at": 49.596,
+          "task": "Fare collected",
+          "location": "Old Bhopal",
+          "fare": "₹40",
+          "cash": "₹85",
+          "speed": 0,
+          "clock": "05:31",
+          "fuel": "91%"
+        },
+        {
+          "at": 52.886,
+          "task": "Pick up passenger",
+          "location": "Old Bhopal",
+          "fare": "₹0",
+          "cash": "₹85",
+          "speed": 0,
+          "clock": "05:31",
+          "fuel": "91%"
+        }
+      ],
+      "glError": 0
+    }
+  ]
+}

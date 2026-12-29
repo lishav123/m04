@@ -1,0 +1,81 @@
+
+> m04@1.0.0 test
+> tsx --test tests/*.test.ts
+
+{
+  bytes: 8420828,
+  textures: 28,
+  triangles: 154038,
+  models: {
+    'auto.glb': 30800,
+    'bazaar.glb': 74628,
+    'lod.glb': 35616,
+    'npc_rigged.glb': 12994
+  }
+}
+✔ all shipped assets fit 25 MB, all textures fit 1K and every mesh uses Draco (51.896056ms)
+✔ all six façades and the skyline remain above street level (349.876978ms)
+{
+  layers: 11,
+  near: 12994,
+  far: 2735,
+  maximumBindError: 0.00001774317926833266
+}
+✔ near and distant wardrobe buffers share the same bone indices and inverse bind poses (607.70901ms)
+using deprecated parameters for the initialization function; pass a single object instead
+{
+  frames: 178,
+  samples: 1911008,
+  minCanopy: 0.017741900864246096,
+  hits: { roof: 0, driverSeat: 0, post: 0, armrest: 0, floor: 0, curtain: 0 }
+}
+✔ the skinned rider clears the canopy, doorway and front seat during transfer (1510.417474ms)
+using deprecated parameters for the initialization function; pass a single object instead
+{
+  stages: [
+    'pickup',   'boarding',
+    'driving',  'exiting',
+    'turning',  'pickup',
+    'boarding', 'driving',
+    'exiting',  'turning'
+  ],
+  cash: 85,
+  elapsed: 46.766666666665294,
+  minWall: 0.25801315813948583,
+  minProp: 0.16916086450999357,
+  stop: 14.831354141235352,
+  x: 0.25590096700401943
+}
+{
+  samples: 8400,
+  minWall: 0.258048874199069,
+  minProp: 0.16916086450999357
+}
+✔ Overpass nodes and geometry are reoriented onto a continuous lane (15.689856ms)
+✔ steering, capped speed, brake, reverse and solid curbs (191.580924ms)
+✔ drive two consecutive fares through Rapier on controls alone (235.01978ms)
+✔ no boarding on a drive-through, no wall or prop hits for 20 seconds (105.587462ms)
+✔ an overshot pickup is recoverable in reverse without restarting (45.169933ms)
+✔ recovery realigns a stranded driver, refuels only on empty and preserves earnings (30.59639ms)
+✔ Draco auto has three axes of plausible size, the moving parts and a real windscreen (183.39914ms)
+Idle 3 91
+Walk 1 31
+Wave 1.7999999523162842 55
+{
+  vertices: 13053,
+  drift: 0.00011404200302278511,
+  lowest: 0.00017924114901292864,
+  highest: 0.0010000565360525435,
+  raised: 1.519335334926622
+}
+✔ baked animation, weighted wardrobe and contact foot drift in decoded GLB (166.500571ms)
+✔ high resolution respects the display and never requests zero-sized targets (2.41298ms)
+✔ a hitch preserves detail, sustained load steps down, long headroom restores it (5.476118ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3146.13152
