@@ -158,6 +158,11 @@ export class Actor {
       return
     }
     const kind = p.activity
+    // Leave Idle with the planted foot below the hips. Resuming with it
+    // already behind the body would force an overlong first stride.
+    if (p instanceof Walker && kind === 'Walk' && this.active === 'Idle' && this.actions.Walk.weight < 0.1) {
+      this.actions.Walk.time = this.actions.Walk.time < 0.5 ? 0.25 : 0.75
+    }
     this.actions.Walk.timeScale = p.speed / (stride * p.height)
     for (const act of ['Idle', 'Walk', 'Wave'] as const) {
       const action = this.actions[act],
@@ -171,7 +176,11 @@ export class Actor {
     this.feet?.forEach((f) => f.restore())
     this.mixer.update(dt)
     const walk = this.actions.Walk
-    this.feet?.forEach((f) => f.apply(walk.time, walk.weight))
+    if (this.feet) {
+      const stance = walk.time < 0.5 ? 0 : 1
+      const drop = this.feet[stance].apply(walk.time, walk.weight, dt)
+      this.feet[1 - stance].apply(walk.time, walk.weight, dt, drop)
+    }
     const u = p.seated
     if (!u) {
       this.root.position.y += p.y + 0.0003 - outfit.bottom(this.mesh)

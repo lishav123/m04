@@ -116,7 +116,9 @@ export class Walker implements Person {
     const look = this.s + this.dir * 0.65
     const angle = Math.atan2(railX(this.side, look) - base, look - this.s)
     this.pivotDelay -= dt
-    if (this.pivotDelay <= 0) this.yaw += angleDiff(this.yaw, angle) * (1 - Math.exp(-6.1 * dt))
+    // Allow two or three short steps for a half turn at the end of a rail.
+    if (this.pivotDelay <= 0)
+      this.yaw += clamp(angleDiff(this.yaw, angle) * (1 - Math.exp(-6.1 * dt)), -4.6 * dt, 4.6 * dt)
     this.speed = distance(this, before) / dt
     this.activity = this.speed > 0.075 ? 'Walk' : 'Idle'
   }

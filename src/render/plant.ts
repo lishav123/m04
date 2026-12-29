@@ -10,6 +10,11 @@ export class FootPlant {
   private ankle: Bone
   private held = false
   private modified = false
+  private rest = -1
+  private firstStep = false
+  private previous = new Vector3()
+  private hasPosition = false
+  private up = new Vector3()
   private contact = new Vector3()
   private shift = new Vector3()
   private old = [new Quaternion(), new Quaternion(), new Quaternion()]
@@ -42,14 +47,11 @@ export class FootPlant {
     this.modified = false
   }
   reset() {
-    this.held = false
+    this.rest = -1
+    this.held = this.hasPosition = false
     this.shift.setScalar(0)
   }
-  apply(time: number, weight: number) {
-    if (weight < 0.01 || (!this.held && weight < 0.83 && this.shift.lengthSq() === 0)) {
-      this.reset()
-      return
-    }
+  apply(time: number, weight: number, dt: number, pelvisDrop = 0) {
     const phase = (time + (this.side === 'R' ? 0.5 : 0)) % 1
     const { thigh, shin, ankle, upper, lower, world, desired, joint, a, b, c } = this
     const hips = thigh.parent!
@@ -63,25 +65,72 @@ export class FootPlant {
     upper.copy(shin.position).applyQuaternion(a)
     lower.copy(ankle.position).applyQuaternion(b)
     world.copy(thigh.position).add(upper).add(lower).applyMatrix4(hips.matrixWorld)
-    if (phase < 0.5) {
-      if (!this.held) this.contact.copy(world)
+    // A clip crossfade moves both ankles, even if the walker has stopped.
+    // Keep the support foot in contact and let the free foot take a step.
+    let lift = 0
+    if (weight <= 0.1) {
+      // Short alternating steps turn a stationary walker around the planted
+      // foot. Each rest interval begins with the last support foot lifting.
+      if (this.rest < 0) {
+        this.firstStep = phase < 0.5
+        this.rest = 0
+        this.contact.copy(this.hasPosition ? this.previous : world)
+        this.shift.setScalar(0)
+      }
+      const interval = 0.158
+      const side = this.firstStep ? 0 : 1
+      const previousStep = Math.floor(this.rest / interval)
+      this.rest += dt
+      const step = Math.floor(this.rest / interval)
+      if (this.hasPosition && previousStep !== step) this.contact.copy(this.previous)
+      desired.copy(this.contact)
+      if (step % 2 === side) {
+        const t = this.rest / interval - step
+        const gap = Math.hypot(world.x - this.contact.x, world.z - this.contact.z)
+        desired.lerp(world, smooth(t))
+        lift = Math.min(0.041, gap * 0.38) * Math.sin(Math.PI * t)
+      }
+      this.held = false
+    } else if (phase < 0.5) {
+      if (!this.held) this.contact.copy(this.hasPosition && weight < 0.95 ? this.previous : world)
+      this.rest = -1
       this.held = true
       this.shift.subVectors(this.contact, world)
       this.shift.y = 0
-      this.shift.clampLength(0, 0.114)
+      this.shift.clampLength(0, 0.4)
+      desired.copy(world).add(this.shift)
     } else {
+      this.rest = -1
       this.held = false
+      const correction = 1 - smooth((phase - 0.5) / 0.22)
+      desired.copy(world).addScaledVector(this.shift, correction)
+      lift = pelvisDrop
+      if (this.hasPosition && dt > 0) {
+        const gap = Math.hypot(this.previous.x - desired.x, this.previous.z - desired.z)
+        if (gap > 3.48 * dt) desired.lerp(this.previous, 1 - (3.48 * dt) / gap)
+        if (weight < 0.995) lift += Math.min(0.03, gap * 0.7)
+      }
     }
-    const correction = (1 - smooth((phase - 0.5) / 0.22)) * smooth(weight / 0.985)
-    if (correction < 0.001 || this.shift.lengthSq() < 1e-12) return
-    desired
-      .copy(world)
-      .addScaledVector(this.shift, correction)
-      .applyMatrix4(this.hipsInverse.copy(hips.matrixWorld).invert())
-      .sub(thigh.position)
+    desired.y = world.y + lift
+    this.previous.copy(desired)
+    this.hasPosition = true
+    if (desired.distanceToSquared(world) < 1e-12) return 0
+    desired.applyMatrix4(this.hipsInverse.copy(hips.matrixWorld).invert()).sub(thigh.position)
     const u = upper.length(),
       l = lower.length()
-    const d = Math.min(desired.length(), u + l - 0.0001)
+    const reach = u + l - 0.0001
+    // Preserve the horizontal anchor if the leg would fully extend.
+    // Lifting both targets lets sole alignment lower the pelvis to reach.
+    let drop = 0
+    if (desired.lengthSq() > reach * reach) {
+      const up = this.up.set(0, 1, 0).transformDirection(this.hipsInverse)
+      const h = desired.dot(up)
+      const maxDrop = Math.sqrt(Math.max(0, reach * reach - desired.lengthSq() + h * h))
+      drop = -maxDrop - h
+      desired.addScaledVector(up, drop)
+      drop *= hips.matrixWorld.getMaxScaleOnAxis()
+    }
+    const d = Math.min(desired.length(), reach)
     const along = (u * u - l * l + d * d) / (2 * d)
     desired.normalize()
     joint
@@ -97,6 +146,7 @@ export class FootPlant {
     shin.quaternion.multiplyQuaternions(a.invert(), b)
     ankle.quaternion.multiplyQuaternions(b.invert(), c)
     this.modified = true
+    return drop
   }
 }
 

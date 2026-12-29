@@ -91,3 +91,46 @@ test('no boarding on a drive-through, no wall or prop hits for 20 seconds', () =
   assert.ok(g.auto.s > 60)
   g.auto.world.free()
 })
+
+test('an overshot pickup is recoverable in reverse without restarting', () => {
+  const g = new Game()
+  for (let i = 0; i < 360 && g.auto.s < 25; i++) g.tick({ ...neutral, drive: 1 })
+  assert.ok(g.past)
+  assert.equal(g.stage, 'pickup')
+  assert.equal(g.fare, 0)
+  for (let i = 0; i < 540 && g.stage === 'pickup'; i++) {
+    const brake = g.auto.s < g.target.s + 1
+    g.tick({ ...neutral, drive: -1, brake })
+  }
+  assert.equal(g.stage, 'boarding')
+  assert.ok(g.inside)
+  for (let i = 0; i < 360 && g.stage === 'boarding'; i++) g.tick(neutral)
+  assert.equal(g.stage, 'driving')
+  assert.equal(g.fare, 20)
+  assert.equal(g.cash, 0)
+  g.auto.world.free()
+})
+
+test('recovery realigns a stranded driver, refuels only on empty and preserves earnings', () => {
+  const g = new Game()
+  g.cash = 45
+  g.fuel = 0.1
+  g.auto.reset(19, center(19) - 0.7, Math.PI)
+  for (let i = 0; i < 60; i++) g.tick(neutral)
+  assert.ok(g.inside && !g.aligned)
+  assert.equal(g.stage, 'pickup')
+  const reserve = g.fuel
+  g.recover()
+  assert.ok(g.aligned)
+  assert.equal(g.fuel, reserve)
+  g.auto.reset(40, center(40), 0)
+  g.fuel = 0
+  for (let i = 0; i < 120; i++) g.tick({ ...neutral, drive: 1 })
+  assert.ok(Math.abs(g.auto.s - 40) < 0.01)
+  g.recover()
+  assert.equal(g.fuel, 1)
+  assert.equal(g.cash, 45)
+  for (let i = 0; i < 120; i++) g.tick({ ...neutral, drive: 1 })
+  assert.ok(g.auto.speed > 1 && g.fuel < 1)
+  g.auto.world.free()
+})
