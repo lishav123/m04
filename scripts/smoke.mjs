@@ -152,6 +152,13 @@ async function touch(page, device) {
       }),
     )
     await session.send('Input.dispatchTouchEvent', { type, touchPoints })
+    if (type !== 'touchCancel') {
+      await page.waitForFunction(
+        (count) => document.querySelectorAll('#touch button.held').length === count,
+        keys.length,
+        { timeout: 5000 },
+      )
+    }
   }
   const tap = (code) => page.locator(byAction(code)).tap()
   const state = (code) => page.locator(byAction(code)).getAttribute('aria-pressed')
@@ -176,13 +183,58 @@ async function touch(page, device) {
   await dispatch('touchEnd')
   await dispatch('touchStart', 'KeyH', 'KeyD')
   assert.equal(await page.locator('.held').count(), 2)
+  // Chromium can acknowledge a cancellation before delivering it to the
+  // renderer. Observe both events as they bubble past the button handlers
+  // and verify that each button was released synchronously by its handler.
+  const cancellations = await page.evaluateHandle(() => {
+    const events = []
+    document.getElementById('touch').addEventListener('pointercancel', (event) => {
+      const button = event.target.closest('button')
+      events.push({ key: button.dataset.key, held: button.classList.contains('held') })
+    })
+    return events
+  })
   await dispatch('touchCancel')
+  await page.waitForFunction((events) => events.length === 2, cancellations, { timeout: 5000 })
+  device.cancellations = await cancellations.jsonValue()
+  await cancellations.dispose()
+  assert.deepEqual(device.cancellations.map((event) => event.key).sort(), ['KeyD', 'KeyH'])
+  assert.ok(device.cancellations.every((event) => !event.held))
   assert.equal(await page.locator('.held').count(), 0)
   await tap('Escape')
   await pauseCheck(page)
   await page.locator('#reset').tap()
   await page.locator('#pause').waitFor({ state: 'hidden' })
   await session.detach()
+}
+
+async function switchGraphics(page, device) {
+  // Keep the expensive High path small on the emulated GPU. The two
+  // cycles exercise initial reflection setup and reuse in both cameras.
+  if (!device.touchscreen) await page.setViewportSize({ width: 568, height: 320 })
+  const activate = (button) => (device.touchscreen ? button.tap() : button.click())
+  const camera = page.locator(byAction('KeyC'))
+  device.detail = []
+  for (const expected of ['High', 'Performance', 'High', 'Performance']) {
+    await activate(page.locator(byAction('Escape')))
+    await pauseCheck(page)
+    await activate(page.locator('#detail'))
+    const mode = await page.locator('#detail').textContent()
+    device.detail.push(mode)
+    assert.equal(mode, expected)
+    await activate(page.locator('#resume'))
+    if (mode === 'High') await activate(camera)
+    await frame(page)
+    assert.equal(await camera.getAttribute('aria-pressed'), String(device.detail.length <= 2))
+    if (device.renderer === 'webgl2') {
+      const healthy = await page.evaluate(() => {
+        const gl = document.querySelector('#street').getContext('webgl2')
+        gl.finish()
+        return !gl.isContextLost() && gl.getError() === gl.NO_ERROR
+      })
+      assert.ok(healthy, 'Lost WebGL context or rendering error after switching to ' + mode)
+    }
+  }
 }
 
 async function deviceCheck(cpu, touchscreen) {
@@ -213,6 +265,7 @@ async function deviceCheck(cpu, touchscreen) {
     if (!touchscreen) {
       await layout(page, 1280, 720)
       await keyboard(page, device)
+      await switchGraphics(page, device)
     } else if (!cpu) {
       await layout(page, 390, 844)
       await page.screenshot({ path: 'test-results/mobile.png' })
@@ -234,18 +287,7 @@ async function deviceCheck(cpu, touchscreen) {
         await layout(page, width, height)
         assert.equal(report.layouts.at(-1).buttons, 9)
       }
-      device.detail = []
-      for (const expected of ['High', 'Performance', 'High', 'Performance']) {
-        await page.locator(byAction('Escape')).tap()
-        await pauseCheck(page)
-        await page.locator('#detail').tap()
-        const mode = await page.locator('#detail').textContent()
-        device.detail.push(mode)
-        assert.equal(mode, expected)
-        await page.locator('#resume').tap()
-        await page.locator(byAction('KeyC')).tap()
-        await frame(page)
-      }
+      await switchGraphics(page, device)
       await touch(page, device)
     }
     if (!cpu) {

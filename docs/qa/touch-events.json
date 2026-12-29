@@ -1,0 +1,248 @@
+{
+  "errors": [],
+  "warnings": [
+    "using deprecated parameters for the initialization function; pass a single object instead"
+  ],
+  "iterations": [
+    {
+      "cpu": false,
+      "n": 0,
+      "immediate": 2,
+      "after": 0,
+      "delivered": 2,
+      "msStart": 1237,
+      "msAck": 1247,
+      "msClear": 1266,
+      "events": [
+        [
+          "pointerdown",
+          null,
+          2,
+          7760.39999999851
+        ],
+        [
+          "pointerdown",
+          null,
+          3,
+          7875
+        ],
+        [
+          "pointercancel",
+          "KeyH",
+          2,
+          9141.30000000447
+        ],
+        [
+          "lostpointercapture",
+          "KeyH",
+          2,
+          9141.60000000149
+        ],
+        [
+          "pointercancel",
+          "KeyD",
+          3,
+          9141.60000000149
+        ],
+        [
+          "lostpointercapture",
+          "KeyD",
+          3,
+          9141.60000000149
+        ]
+      ]
+    },
+    {
+      "cpu": false,
+      "n": 1,
+      "immediate": 2,
+      "after": 0,
+      "delivered": 2,
+      "msStart": 127,
+      "msAck": 340,
+      "msClear": 346,
+      "events": [
+        [
+          "pointerdown",
+          null,
+          4,
+          9282.60000000149
+        ],
+        [
+          "pointerdown",
+          null,
+          5,
+          9283.70000000298
+        ],
+        [
+          "pointercancel",
+          "KeyH",
+          4,
+          9629.70000000298
+        ],
+        [
+          "lostpointercapture",
+          "KeyH",
+          4,
+          9629.80000000447
+        ],
+        [
+          "pointercancel",
+          "KeyD",
+          5,
+          9629.80000000447
+        ],
+        [
+          "lostpointercapture",
+          "KeyD",
+          5,
+          9629.89999999851
+        ]
+      ]
+    },
+    {
+      "cpu": false,
+      "n": 2,
+      "immediate": 2,
+      "after": 0,
+      "delivered": 2,
+      "msStart": 523,
+      "msAck": 269,
+      "msClear": 278,
+      "events": [
+        [
+          "pointerdown",
+          null,
+          6,
+          10164.89999999851
+        ],
+        [
+          "pointerdown",
+          null,
+          7,
+          10165.5
+        ],
+        [
+          "pointercancel",
+          "KeyH",
+          6,
+          10432.30000000447
+        ],
+        [
+          "lostpointercapture",
+          "KeyH",
+          6,
+          10432.39999999851
+        ],
+        [
+          "pointercancel",
+          "KeyD",
+          7,
+          10432.5
+        ],
+        [
+          "lostpointercapture",
+          "KeyD",
+          7,
+          10432.5
+        ]
+      ]
+    },
+    {
+      "cpu": false,
+      "n": 3,
+      "immediate": 2,
+      "after": 0,
+      "delivered": 2,
+      "msStart": 302,
+      "msAck": 73,
+      "msClear": 76,
+      "events": [
+        [
+          "pointerdown",
+          null,
+          8,
+          10764.10000000149
+        ],
+        [
+          "pointerdown",
+          null,
+          9,
+          10764.80000000447
+        ],
+        [
+          "pointercancel",
+          "KeyH",
+          8,
+          10840.80000000447
+        ],
+        [
+          "lostpointercapture",
+          "KeyH",
+          8,
+          10840.80000000447
+        ],
+        [
+          "pointercancel",
+          "KeyD",
+          9,
+          10840.80000000447
+        ],
+        [
+          "lostpointercapture",
+          "KeyD",
+          9,
+          10840.89999999851
+        ]
+      ]
+    },
+    {
+      "cpu": false,
+      "n": 4,
+      "immediate": 2,
+      "after": 2,
+      "delivered": 0,
+      "msStart": 466,
+      "msAck": 58,
+      "msClear": 67,
+      "events": [
+        [
+          "pointerdown",
+          null,
+          10,
+          11296.70000000298
+        ],
+        [
+          "pointerdown",
+          null,
+          11,
+          11297.80000000447
+        ],
+        [
+          "pointercancel",
+          "KeyH",
+          10,
+          11374.39999999851
+        ],
+        [
+          "lostpointercapture",
+          "KeyH",
+          10,
+          11374.39999999851
+        ],
+        [
+          "pointercancel",
+          "KeyD",
+          11,
+          11374.39999999851
+        ],
+        [
+          "lostpointercapture",
+          "KeyD",
+          11,
+          11374.39999999851
+        ]
+      ]
+    }
+  ]
+}

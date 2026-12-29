@@ -9,10 +9,16 @@
       "touchscreen": false,
       "renderer": "webgl2",
       "controls": "keyboard",
-      "forwardKmh": 5,
+      "forwardKmh": 7,
       "brakedKmh": 0,
-      "reverseKmh": 5,
+      "reverseKmh": 6,
       "realignedKmh": 0,
+      "detail": [
+        "High",
+        "Performance",
+        "High",
+        "Performance"
+      ],
       "glError": 0,
       "requests": 42
     },
@@ -24,8 +30,18 @@
         "KeyA",
         "KeyW"
       ],
-      "forwardKmh": 6,
+      "forwardKmh": 5,
       "brakedKmh": 0,
+      "cancellations": [
+        {
+          "key": "KeyH",
+          "held": false
+        },
+        {
+          "key": "KeyD",
+          "held": false
+        }
+      ],
       "glError": 0,
       "requests": 42
     },
@@ -43,8 +59,18 @@
         "KeyA",
         "KeyW"
       ],
-      "forwardKmh": 5,
+      "forwardKmh": 7,
       "brakedKmh": 0,
+      "cancellations": [
+        {
+          "key": "KeyH",
+          "held": false
+        },
+        {
+          "key": "KeyD",
+          "held": false
+        }
+      ],
       "requests": 44
     }
   ],

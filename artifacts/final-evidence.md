@@ -111,9 +111,19 @@ The [HUD test](../docs/qa/hud.json) swept 1,560 marker positions across
 13 viewport configurations. The [production smoke test](../docs/qa/production.json)
 checked nine layouts, 44 px minimum touch targets, keyboard and multi-touch
 controls, pointer cancellation, pause, recovery, sound, both cameras and
-quality switching. All assets came from the production base. Test globals
+quality switching. On WebGL2 and on the CPU fallback the test switched
+from Performance to High and back in each camera. Both WebGL2 cycles
+retained the graphics context. All assets came from the production base. Test globals
 were absent. No console, page or WebGL errors were observed. The pinned
 Rapier compatibility package emits an initialization deprecation warning.
+
+The first clean export exposed a timing issue in the touch test. On the
+fifth [traced cancellation](../docs/qa/touch-events.json), the immediate
+read found two held controls and zero delivered cancellation events.
+Both controls cleared once Chromium delivered the events. The test now
+observes each event after the button handler runs and checks that the
+handler has already released the control. The game’s touch handlers
+remain unchanged.
 
 A separate [production drive](../docs/qa/fares.json) used only the visible
 HUD to decide when to accelerate and brake. Playwright sent actual keyboard
