@@ -11,10 +11,12 @@
   --saffron:#ffbe2e; --mint:#8becc3; --rim:1px solid #fff6d730;
   --panel:linear-gradient(135deg,#151d1eea,#101719d9);
   --gutter:clamp(20px,2.2vw,46px);
+  background:#141b1b; font-variant-numeric:tabular-nums; -webkit-tap-highlight-color:transparent
+}
+body{
   --x:max(var(--gutter),env(safe-area-inset-left),env(safe-area-inset-right));
   --t:max(var(--gutter),env(safe-area-inset-top));
   --b:max(var(--gutter),env(safe-area-inset-bottom));
-  background:#141b1b; font-variant-numeric:tabular-nums; -webkit-tap-highlight-color:transparent
 }
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
 [hidden]{display:none!important}
@@ -205,7 +207,9 @@ body:has(#touch button.held){touch-action:none}
 }
 @media(max-width:380px){
   #task{font-size:13px}
-  #actions .round{width:38px;height:38px}
+  #actions .round{width:40px;height:40px}
+  #actions{gap:3px}
+  #mission{padding-right:7px;gap:6px}
   #touch>div{gap:6px}
   #touch button{width:49px;height:49px}
   #touch [data-key=KeyS]{width:41px;height:44px}
@@ -240,5 +244,41 @@ body:has(#touch button.held){touch-action:none}
 @media(max-width:680px) and (max-height:520px) {
   #stats{top:var(--t);left:50%;transform:translateX(-50%)}
   #meter{top:calc(var(--t) + 56px);bottom:auto}
+}
+@media(max-width:380px) and (min-height:521px){
+  #mission{max-width:calc(100vw - 149px)}
+  #task{font-size:12px}
+  #meter{width:116px}
+  #fareRow span{font-size:9px}
+}
+@media(max-width:680px) and (min-height:521px) and (max-height:736px){
+  #meter{top:calc(var(--t) + 94px);bottom:auto;width:124px}
+  #speed{width:76px;top:calc(var(--t) + 55px);bottom:auto}
+  #gear{font-size:8px}
+  #distance{left:24px;bottom:22px;transform:none}
+  #marker.left #distance{left:auto;right:24px}
+  .reading b{font-size:26px}
+  .reading span{margin-top:2px}
+  #prompt{bottom:calc(var(--b) + 127px)}
+  #fuelRow{padding-top:5px}
+  #fareRow{padding-bottom:4px}
+  #fare{font-size:21px}
+}
+@media(max-height:520px) and (max-width:620px) {
+  #stats{font-size:12px;gap:6px;padding:0 9px;left:52.5%}
+  #mission{padding:6px;gap:6px}
+  #task{font-size:12px}
+  #actions{gap:4px}
+  #actions .round{width:39px;height:39px}
+  #touch>div{gap:8px}
+  #touch button{width:48px;height:48px}
+  #touch [data-key=KeyW]{height:74px}
+  #touch [data-key=Space]{height:61px}
+  #touch [data-key=KeyH]{bottom:calc(100% + 8px)}
+  #meter{width:122px}
+  #speed{bottom:calc(var(--b) + 85px);width:73px}
+  #prompt{font-size:12px}
+  #pause{padding:12px 17px}
+  #pause small{margin-top:6px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

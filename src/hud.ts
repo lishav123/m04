@@ -138,9 +138,10 @@ export class HUD {
       camera.updateMatrixWorld()
       const target=this.target.set(p.x,pickup?2.084:1.26,-p.s).project(camera)
       const behind=target.z>1
-      const top=innerHeight<530?125:innerWidth<580?192:154
+      const top=innerHeight<521?142:innerWidth<680?(innerHeight<737?232:192):154
       const x=behind?(target.x>0?49:innerWidth-49):clamp((target.x+1)*innerWidth/2,41,innerWidth-41)
       const y=behind?innerHeight*.49:clamp((1-target.y)*innerHeight/2,top,innerHeight*.69)
+      marker.classList.toggle('left',x>innerWidth*.5)
       marker.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)'
       put('distance',distance+' m')
     }

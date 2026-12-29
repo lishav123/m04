@@ -28,6 +28,16 @@ async function init(){
   let fast=!renderer || software || matchMedia('(pointer:coarse)').matches
   if(params.has('quality'))fast=params.get('quality')==='performance'
   const [assets] = await Promise.all([new Assets().load(),RAPIER.init(),lighting?.environment(),document.fonts.ready])
+  // Anisotropic lookups are particularly expensive in software.
+  const sampling=[...assets.textures.values()].map(t=>({t,max:t.anisotropy}))
+  function filter(){
+    if(!software)return
+    for(const {t,max} of sampling){
+      t.anisotropy=fast?1:max
+      t.needsUpdate=true
+    }
+  }
+  filter()
   const game = new Game()
   const bazaar = new Bazaar(assets)
   const player = new Rickshaw(assets)
@@ -65,7 +75,7 @@ async function init(){
   input.onAction = code=>{
     if(code==='Escape'||code==='KeyP'){pause(!paused);return}
     if(code==='Detail'){
-      fast=!fast;resize();pause(true)
+      fast=!fast;filter();resize();pause(true)
       return
     }
     if(code==='KeyR'&&!game.locked) {
@@ -97,9 +107,9 @@ async function init(){
   draw(0)
   document.getElementById('loading')!.remove()
   document.body.classList.add('ready')
-  if(qa){
+  if(import.meta.env.DEV && (qa||params.has('profile'))){
     Object.assign(window,{mp:{cpu,crowd,game,rig,bazaar,lighting,player,renderer,scene,draw,hud,audio,route,input}})
-    return
+    if(qa)return
   }
   // Do not queue a train of stale game frames on a software GPU. Keep polling
   // input and stepping physics while the last frame finishes.

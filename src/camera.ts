@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Auto } from './auto'
-import { angleDiff, center, clamp, smooth, width } from './street'
+import { angleDiff, center, clamp, length, smooth, width } from './street'
 
 export class CameraRig {
   camera = new THREE.PerspectiveCamera(56,innerWidth/innerHeight,0.035,216)
@@ -12,9 +12,11 @@ export class CameraRig {
     const narrow = clamp((1.5-aspect)/0.98,0,1)
     c.rotation.order = 'YXZ'
     if(this.cockpit) {
+      const portrait=clamp((.91-aspect)/.428,0,1)
+      const offset=-.048-portrait*.244
       c.fov = 84 + narrow*17
-      c.position.set(a.x + Math.sin(a.yaw)*(-0.048),1.213 + a.heave, -a.s - Math.cos(a.yaw)*(-0.048))
-      c.rotation.set(-0.217 + a.pitch*0.7, -a.yaw, a.roll*0.7)
+      c.position.set(a.x + Math.sin(a.yaw)*offset,1.213 + a.heave+.066*portrait, -a.s - Math.cos(a.yaw)*offset)
+      c.rotation.set(-0.217-.045*portrait + a.pitch*0.7, -a.yaw, a.roll*0.7)
       this.yaw = a.yaw
     } else {
       c.fov = 56 + narrow*9 + Math.abs(a.speed)*0.4
@@ -23,7 +25,7 @@ export class CameraRig {
       const yaw = this.yaw
       const off = -2.03 + narrow*1.59
       const back = 4.57 + narrow * 1.2 + Math.abs(a.speed)*0.095
-      const s = a.s - Math.cos(yaw)*back - Math.sin(yaw)*off
+      const s = clamp(a.s - Math.cos(yaw)*back - Math.sin(yaw)*off,.41,length-.41)
       const x = a.x - Math.sin(yaw)*back + Math.cos(yaw)*off
       const half = width(s)-0.5
       // On tight turns a wall may take away most of the follow distance.

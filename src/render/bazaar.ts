@@ -70,6 +70,7 @@ export class Bazaar {
   private palette = new Map<string,T.Material>()
   private rand = random(2718)
   constructor(private assets:Assets) {
+    this.root.name='Bazaar'
     this.shadows = new Shadows(this.root,assets)
     buildRoad(this.root,assets,this.batches)
     for(const side of [-1,1] as const) for(let i=0;i<20;i++)this.shop(side,i)
@@ -136,8 +137,8 @@ export class Bazaar {
       // Different fabric, folds and hems on each shop's sari rail.
       const variations=random(987+shop)
       const length=k===3?.35:1.48
-      const origin=k===3?2.25:2.26
-      const anchor=k===3?.133:.044
+      const origin=2.29
+      const anchor=.143
       metal.box(at(.04,origin,anchor),4.36,.037,.037,yaw,0x695441)
       for(let n=0;n<6;n++){
         const x=-2.14+n*.699
@@ -160,7 +161,7 @@ export class Bazaar {
         market.panel(at(x,1.67,.146),along.clone().multiplyScalar(size),v(0,size,0),neutral,tile(1,2,2))
       }
     }
-    if([1,3,13,19,28,35,39].includes(shop)){
+    if(k!==3 && [1,3,13,19,28,35,39].includes(shop)){
       market.panel(at(-.895,.429,-.298),along.clone().multiplyScalar(.475),v(0,.471,0),neutral,tile(0,2,2))
     }
     // Weathered paper, repointed masonry and mismatched roadside repairs.
@@ -231,8 +232,9 @@ export class Bazaar {
             neutral,tile(0,2,2))
           this.surfaces.metal.box(local(sign*1.069,.49,.362),.025,.6,.037,yaw,0xdb912a)
           this.surfaces.metal.box(local(sign*1.069,.49,-.362),.025,.6,.037,yaw,0xdb912a)
-          this.surfaces.market.panel(local(sign*.698,.488,.539),across.clone().multiplyScalar(.465),v(0,.483,0),neutral,tile(0,2,2))
+          for(const x of [.1,.57,.985]) this.surfaces.metal.box(local(x*sign,.527,.534),.026,.481,.012,yaw,0x4f3426)
         }
+        this.sign(40,local(0,.478,.539),across.clone().multiplyScalar(1.224),.375)
         for(const [i,x] of [.312,.745].entries()){
           const top=local(x,1.723,.296)
           const size=i===0?.537:.446
@@ -293,7 +295,7 @@ export class Bazaar {
     print.side=T.DoubleSide
     market.build(this.root,'Painted tin and silk',print)
     this.steam=steam.build(this.root,'Tea steam',new T.MeshBasicMaterial({
-      map:assets.tex('steam'),transparent:true,opacity:.592,side:T.DoubleSide,depthWrite:false,forceSinglePass:true
+      map:assets.tex('steam'),transparent:true,opacity:.342,side:T.DoubleSide,depthWrite:false,forceSinglePass:true
     }),false,false)
     this.plumes=new Float32Array(this.steam.geometry.attributes.position.array)
     posters.build(this.root,'Printed notices',new T.MeshLambertMaterial({map:assets.tex('posters')}))

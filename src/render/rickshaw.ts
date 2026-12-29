@@ -33,12 +33,12 @@ export class Rickshaw {
     this.root.add(this.body)
     this.body.add(this.bar,this.fork)
     const paints = {
-      Enamel:assets.material('paint',.465,.48,.4),
+      Enamel:assets.material('paint',.414,.442,.425),
       Chrome:assets.material('paint',.317,.95,.38),
       Vinyl:assets.material('paint',.92,.075,.32),
       Canvas:assets.material('weave',.864,0,.52),
       Handlebar:assets.material('paint',.67,.43,.53),
-      Glass:new T.MeshStandardMaterial({color:0xadc4bf,transparent:true,opacity:.14,metalness:.42,
+      Glass:new T.MeshStandardMaterial({color:0xadc4bf,transparent:true,opacity:.161,metalness:.473,
         depthWrite:false,roughness:.14,envMapIntensity:1.73,side:T.DoubleSide,forceSinglePass:true}),
       Lettering:new T.MeshStandardMaterial({map:assets.tex('lettering'),alphaTest:.36,roughness:.54}),
       BrakeLens:new T.MeshStandardMaterial({color:0xdf1a0b,metalness:.25,roughness:.27,emissive:0xff1e09}),
@@ -47,7 +47,7 @@ export class Rickshaw {
       Fork:assets.material('paint',.53,.51,.48)
     }
     paints.Chrome.envMapIntensity=2.45
-    paints.Enamel.envMapIntensity=1.098
+    paints.Enamel.envMapIntensity=1.739
     paints.Fork.side=T.DoubleSide
     paints.Canvas.side=T.DoubleSide
     this.brake=paints.BrakeLens

@@ -1,4 +1,5 @@
-import { FastPath } from './fast'
+import { FastPath, softwareRenderer } from './fast'
+import { SunShafts } from './sun-shafts'
 import * as T from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js'
@@ -17,10 +18,14 @@ export class Lighting {
   private composer:EffectComposer
   private bloom:UnrealBloomPass
   private sky:T.Mesh
+  private rays:SunShafts
   private dust:T.Points<T.BufferGeometry,T.ShaderMaterial>
   private frame=0
   private fast?:FastPath
+  private software:boolean
+  private low?:boolean
   constructor(private renderer:T.WebGLRenderer,private scene:T.Scene,camera:T.PerspectiveCamera) {
+    this.software=softwareRenderer(renderer)
     renderer.outputColorSpace=T.SRGBColorSpace
     renderer.toneMapping=T.ACESFilmicToneMapping
     renderer.toneMappingExposure=1.05
@@ -53,12 +58,12 @@ export class Lighting {
           vec3 d=normalize(dir);
           float h=max(d.y,0.);
           float sun=max(0.,dot(d,sunDir));
-          vec3 c=mix(vec3(2.15,.785,.167),vec3(.118,.341,.59),smoothstep(.06,.536,h));
+          vec3 c=mix(vec3(2.16,.739,.127),vec3(.098,.31,.636),smoothstep(.097,.492,h));
           c=mix(c,vec3(.061,.269,.48),smoothstep(.55,.971,h));
           vec2 p = d.xz/(.18+h)*vec2(2.,7.);
           float clouds=noise(p)+.51*noise(2.1*p)+.25*noise(4.5*p)+.13*noise(9.*p);
-          c+=vec3(.832,.444,.163)*smoothstep(.88,1.54,clouds)*(.26+.817*sun);
-          c+=vec3(.61,.26,.086)*pow(sun,24.)+vec3(2.32,1.08,.249)*pow(sun,338.);
+          c+=vec3(1.26,.543,.191)*smoothstep(.931,1.51,clouds)*(.28+.717*sun);
+          c+=vec3(.495,.22,.067)*pow(sun,31.)+vec3(2.32,1.08,.249)*pow(sun,338.);
           c+=vec3(28.,14.,3.9)*smoothstep(.99969,.99981,sun);
           gl_FragColor=vec4(c,1.);
           #include <tonemapping_fragment>
@@ -68,8 +73,8 @@ export class Lighting {
     this.sky=new T.Mesh(new T.SphereGeometry(182,32,16),sky)
     this.sky.renderOrder=10
     this.sky.frustumCulled=false
-    scene.fog=new T.FogExp2(0xffc380,.0096)
-    const hemi=new T.HemisphereLight(0xfff5e9,0x907d79,.76)
+    scene.fog=new T.FogExp2(0xffc482,.00907)
+    const hemi=new T.HemisphereLight(0xe5ecff,0xab867c,.82)
     const sun=this.sun
     sun.castShadow=true
     Object.assign(sun.shadow.camera,{left:-22.5,right:22.5,top:22.5,bottom:-22.5,near:1,far:112})
@@ -110,6 +115,8 @@ export class Lighting {
     this.composer.addPass(new RenderPass(scene,camera))
     this.bloom=new UnrealBloomPass(new T.Vector2(512,288),.163,.24,1.21)
     this.composer.addPass(this.bloom)
+    this.rays=new SunShafts(this.bloom.renderTargetBright.texture)
+    this.composer.addPass(this.rays)
     this.composer.addPass(new OutputPass())
     this.composer.addPass(new FXAAPass())
   }
@@ -125,7 +132,21 @@ export class Lighting {
     }
     if(!this.scene.environment){
       const room=new RoomEnvironment()
-      this.scene.environment=generator.fromScene(room,.036).texture
+      // Warm storefronts and cool gaps in the row of windows break up
+      // the studio reflections along the steelwork and curved enamel.
+      const panel=new T.PlaneGeometry(1,1)
+      const tints=[0xffd086,0x3f7c88,0xd04a16,0xffcf99,0x235759]
+      for(const side of [-1,1]){
+        for(let i=0;i<9;i++){
+          const color=new T.Color(tints[(i+(side+1))%5]).multiplyScalar(i%3===0?2.7:.47)
+          const strip=new T.Mesh(panel,new T.MeshBasicMaterial({color,side:T.DoubleSide}))
+          strip.rotation.y=Math.PI/2
+          strip.scale.set(1.4,1.36,1)
+          strip.position.set(side*4.1,1.56,i*1.615-6.36)
+          room.add(strip)
+        }
+      }
+      this.scene.environment=generator.fromScene(room,.026).texture
       room.dispose()
     }
     generator.dispose()
@@ -151,10 +172,22 @@ export class Lighting {
     aim.set(Math.round(p.x/snap)*snap,1,-Math.round(p.s/snap)*snap)
     this.sun.position.copy(aim).addScaledVector(this.direction,55)
     this.renderer.info.reset()
+    if(this.low!==low){
+      this.low=low
+      // Full-size on hardware. Reduce memory traffic on SwiftShader,
+      // where clearing a 4 MP map costs more than the vehicle physics.
+      const size=low&&this.software?768:2048
+      if(this.sun.shadow.mapSize.x!==size) {
+        this.sun.shadow.mapSize.set(size,size)
+        this.sun.shadow.map?.dispose()
+        this.sun.shadow.map=null
+      }
+      this.frame=0
+    }
     this.sun.shadow.autoUpdate=!low
     this.sun.shadow.needsUpdate= !low || this.frame++%3===0
     this.fast!.use(low)
     if(low)this.fast!.render(this.renderer,this.scene,camera)
-    else this.composer.render()
+    else {this.rays.update(this.direction,camera);this.composer.render()}
   }
 }

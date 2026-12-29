@@ -174,10 +174,10 @@ class Batch:
                 groups[bone].add([i],value,'REPLACE')
         return obj
 
-def export(name,animated=False):
+def export(name,animated=False,skins=False):
     bpy.ops.export_scene.gltf(filepath=str(TEMP / (name+'.glb')),export_format='GLB',
         export_animations=animated,export_animation_mode='ACTIONS',export_force_sampling=True,
-        export_anim_slide_to_zero=True,export_frame_range=False,export_yup=True,export_skins=animated,
+        export_anim_slide_to_zero=True,export_frame_range=False,export_yup=True,export_skins=animated or skins,
         export_vertex_color='ACTIVE',export_all_vertex_colors=False,
         export_materials='EXPORT',export_texcoords=True,export_cameras=False,
         export_lights=False,export_extras=True)

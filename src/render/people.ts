@@ -23,6 +23,29 @@ const palettes=[
 type Pose = keyof typeof poses
 const targetRotation=new T.Quaternion()
 
+function wardrobe(layers:T.SkinnedMesh[]) {
+  const ranges:{key:string;start:number;end:number}[]=[]
+  let start=0
+  for(const layer of layers){
+    const end=start+layer.geometry.attributes.position.count
+    ranges.push({key:layer.name,start,end})
+    start=end
+  }
+  const geometry=mergeGeometries(layers.map(m=>m.geometry))
+  // Reserve a near-neutral texel for non-fabric layers. This retains
+  // woven highlights on the clothes without printing them on skin.
+  const uv=geometry.attributes.uv
+  for(const {key,start,end} of ranges) {
+    const cloth=['Kurta','Scarf','Trousers','Topi'].includes(key)
+    for(let j=start;j<end;j++){
+      if(!cloth)uv.setXY(j,.483,.335)
+      else uv.setXY(j,uv.getX(j)*.667,uv.getY(j)*.667)
+    }
+  }
+  const base=geometry.getAttribute('color').clone() as T.BufferAttribute
+  return {ranges,geometry,base}
+}
+
 /** Keep the GLB's clothing layers separate for authoring, then tint and
  * batch compatible skin streams on each independent cloned armature. */
 export class Actor {
@@ -32,10 +55,9 @@ export class Actor {
   actions: Record<Activity,T.AnimationAction>
   private active?:Activity
   private wardrobe=-1
-  private ranges:{key:string;start:number;end:number}[]=[]
-  private original:T.BufferAttribute
+  private outfits:ReturnType<typeof wardrobe>[]=[]
   private poseBones:{bone:T.Bone;name:keyof typeof poses.Bench}[]
-  constructor(model:GLTF,material:T.MeshStandardMaterial,phase:number,palette:number){
+  constructor(model:GLTF,material:T.MeshStandardMaterial,phase:number,palette:number,lod?:T.Group){
     this.root=clone(model.scene)
     this.mixer=new T.AnimationMixer(this.root)
     this.actions=Object.fromEntries(model.animations.map(clip=>{
@@ -58,19 +80,14 @@ export class Actor {
       }
     })
     const mesh=this.mesh=outfit[0]
-    let start=0
-    for(const layer of outfit){
-      const end=start+layer.geometry.attributes.position.count
-      this.ranges.push({key:layer.name,start,end})
-      start=end
-    }
-    mesh.geometry=mergeGeometries(outfit.map(m=>m.geometry))
+    this.outfits.push(wardrobe(outfit))
+    if(lod) this.outfits.push(wardrobe(outfit.map(layer=>lod.getObjectByName(layer.name) as T.SkinnedMesh)))
+    mesh.geometry=this.outfits[0].geometry
     mesh.material=material.clone()
     mesh.name='Wardrobe'
     mesh.receiveShadow=true;mesh.castShadow=true
     // A fixed conservative sphere avoids a CPU skin pass for culling.
     mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.95,0),1.26)
-    this.original=mesh.geometry.getAttribute('color').clone() as T.BufferAttribute
     for(const layer of layers)if(layer!==mesh)layer.removeFromParent()
     this.poseBones=mesh.skeleton.bones.map(bone=>({bone,name:bone.name as keyof typeof poses.Bench}))
     this.dress(palette)
@@ -80,13 +97,15 @@ export class Actor {
     this.wardrobe=palette
     const colors=palettes[palette]
     const tint:Record<string,number>={Kurta:colors[0],Trousers:colors[1],Scarf:colors[2],Face:colors[3],Hair:colors[4]}
-    const base=this.original,c=this.mesh.geometry.getAttribute('color')
-    for(const {key,start,end} of this.ranges){
-      const shade=new T.Color(tint[key]??0xffffff)
-      if((key==='Hair'||key==='Moustache') && (palette===2||palette===5))shade.setRGB(6.1,9.41,11.24)
-      for(let i=start;i<end;i++) c.setXYZ(i,base.getX(i)*shade.r,base.getY(i)*shade.g,base.getZ(i)*shade.b)
+    for(const {geometry,base,ranges} of this.outfits) {
+      const c=geometry.getAttribute('color')
+      for(const {key,start,end} of ranges){
+        const shade=new T.Color(tint[key]??0xffffff)
+        if((key==='Hair'||key==='Moustache') && (palette===2||palette===5))shade.setRGB(6.1,9.41,11.24)
+        for(let i=start;i<end;i++) c.setXYZ(i,base.getX(i)*shade.r,base.getY(i)*shade.g,base.getZ(i)*shade.b)
+      }
+      c.needsUpdate=true
     }
-    c.needsUpdate=true
   }
   seat(blend:number,pose:Pose,height=.73) {
     for(const {bone,name} of this.poseBones){
@@ -101,6 +120,7 @@ export class Actor {
     this.root.rotation.y=Math.PI-p.yaw
     this.root.scale.setScalar(p.height)
     this.mesh.castShadow=distance<24 && p.seated<.8
+    this.mesh.geometry=this.outfits[distance>(fast?4.75:19)&&this.outfits[1]?1:0].geometry
     this.dress(p.palette)
     if(!this.root.visible) return
     const kind=p.activity
@@ -132,11 +152,11 @@ export class Crowd {
   root=new T.Group()
   constructor(assets:Assets,game:Game,car:T.Group){
     const model=assets.person
-    const material=assets.material('weave',.92,0,.257)
+    const material=assets.material('weave',.88,0,.171)
     material.side=T.DoubleSide
     material.color.setScalar(1.17)
     this.actors=[...game.people,game.rider].map(p=>{
-      const actor=new Actor(model,material,p.phase,p.palette)
+      const actor=new Actor(model,material,p.phase,p.palette,assets.lod.scene)
       this.root.add(actor.root)
       return actor
     })
