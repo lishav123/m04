@@ -256,12 +256,15 @@ an otherwise idle machine and `npm run audit:draws` for the route.
 `npm run motion` uses FFmpeg. The [review log](../docs/qa/README.md)
 describes the camera harness. Logs are written to `test-results/`.
 
-To publish, choose **GitHub Actions** in **Settings → Pages**, then push
-and merge the reviewed branch into **main** in **lishav123/m04**. Monitor
-the [workflow](../.github/workflows/deploy.yml) through the deploy job.
-Vite uses `/m04/` for production and preview. The expected site after
-deployment is `https://lishav123.github.io/m04/`. The production checks
-ran locally. No external deployment or repository push was made.
+The first [GitHub build](https://github.com/lishav123/m04/actions/runs/52583629372)
+passed all checks on `cf27953`. Its deploy step failed because Pages was
+disabled. Publishing the tested files and a `.nojekyll` marker to the
+new `gh-pages` branch enabled Pages. GitHub confirmed a
+[successful deployment](https://github.com/lishav123/m04/actions/runs/52584249525)
+of `7f66702` from the branch root. The deployment inherits the account’s
+custom domain. Vite uses `/m04/` for both production and preview.
+The [workflow](../.github/workflows/deploy.yml) now follows the active
+publishing source and compares the public site with the tested build.
 
 ## Provenance
 

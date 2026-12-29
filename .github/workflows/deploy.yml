@@ -14,10 +14,31 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      source: ${{ steps.pages.outputs.source }}
+      site: ${{ steps.pages.outputs.site }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Identify the active publishing source
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          config=$(gh api "repos/$GITHUB_REPOSITORY/pages")
+          source=$(jq -r '.build_type' <<< "$config")
+          if [[ "$source" != workflow ]]; then
+            jq -e '.build_type == "legacy" and .source.branch == "gh-pages" and .source.path == "/"' <<< "$config"
+          fi
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "site=$(jq -r '.html_url | sub("^http:"; "https:")' <<< "$config")" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -31,12 +52,57 @@ jobs:
       - run: npm run build
       - name: Exercise the production site under /m04/
         run: npm run smoke
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
+  # The repository currently publishes the root of gh-pages. Keep the
+  # write token in this job, away from package installation and game code.
+  branch:
+    needs: build
+    if: needs.build.outputs.source == 'legacy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: gh-pages
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+      - name: Update the static game on gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f site/.nojekyll
+          grep -q 'canvas id="street"' site/index.html
+          mkdir dist
+          tar -xf artifact.tar -C dist
+          test -f dist/assets/auto.glb
+          # Keep prior hashed modules working for already-open game tabs.
+          cp -R dist/. site/
+          cd site
+          git add -- index.html auto.svg assets licenses
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Publish m04 from $GITHUB_SHA"
+            git push origin HEAD:refs/heads/gh-pages
+          fi
+          # A push using GITHUB_TOKEN does not trigger a Pages build.
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq .commit)
+          if [[ "$latest" != "$(git rev-parse HEAD)" ]]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
+
+  # Keep support for repositories configured to publish an Actions artifact.
   deploy:
     needs: build
+    if: needs.build.outputs.source == 'workflow'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -47,4 +113,30 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+
+  verify:
+    needs: [build, branch, deploy]
+    if: >-
+      always() && needs.build.result == 'success' &&
+      (needs.branch.result == 'success' || needs.deploy.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+      - name: Verify the public HTTPS site against the tested build
+        env:
+          SITE: ${{ needs.build.outputs.site }}
+        run: |
+          mkdir dist
+          tar -xf artifact.tar -C dist
+          node scripts/verify-pages.mjs "$SITE"
+          echo "[Play Bhopal Auto Wala]($SITE)" >> "$GITHUB_STEP_SUMMARY"

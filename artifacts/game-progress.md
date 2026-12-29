@@ -48,6 +48,7 @@ environment because the optional source cache was empty. The
 [final report](final-evidence.md) lists commands, test outputs, image
 comparisons, timings, remaining visual weaknesses and next upgrades.
 
-The local release is ready to review. Publishing the game requires enabling
-Pages and pushing the work to the selected GitHub repository. See
+GitHub Pages published the tested game from the root of `gh-pages`.
+The [deployment log](https://github.com/lishav123/m04/actions/runs/52584249525)
+records the build and release. See
 [deployment instructions](../README.md#build-and-deploy-to-github-pages).

@@ -94,16 +94,18 @@ Use the printed production address with **`/m04/`**. Serve the build over
 HTTP. Opening the built HTML directly from disk will block module and asset
 loads in many browsers. The build directory is `dist/`.
 
-1. In **lishav123/m04 → Settings → Pages → Build and deployment**, set
-   **Source** to **GitHub Actions**.
-2. Push the reviewed commits and merge them into `main`. The
-   [deployment workflow](.github/workflows/deploy.yml) runs on pushes to
-   `main`. It can also be started from the Actions tab.
-3. Check the test, build, production input and deployment jobs. The expected
-   address after a successful deployment is
-   `https://lishav123.github.io/m04/`. Confirm a pickup, a camera switch and
-   the payout using the deployed site. The local release checks exercise
-   this base path without publishing.
+1. This repository publishes from **gh-pages → / (root)** in Settings →
+   Pages. The [first successful deployment](https://github.com/lishav123/m04/actions/runs/52584249525)
+   used that branch. The site inherits the account’s custom domain.
+2. Push reviewed commits to `main`. The [deployment workflow](.github/workflows/deploy.yml)
+   tests and builds the game, then copies the tested output to `gh-pages`
+   when it changes and requests a Pages build. For a repository configured
+   to use **GitHub Actions** as the source, it sends the same artifact
+   directly to Pages instead. The workflow can also run manually on `main`.
+3. Check **Actions → Deploy Bhopal Auto Wala to Pages → verify**. The final
+   job checks the published HTML and every asset over HTTPS against that
+   run’s build. Its summary links to the game. Use the address from
+   **Settings → Pages** if the account’s custom domain changes.
 
 ## Verification
 
