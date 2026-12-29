@@ -9,10 +9,15 @@
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
     "assets": "bash scripts/assets.sh",
-    "raster": "asc scripts/cpu/raster.ts -o public/assets/raster.wasm --runtime stub --optimize --noAssert",
+    "raster": "asc scripts/cpu/raster.ts -o public/assets/raster.wasm --enable simd --runtime stub --optimize --noAssert && asc scripts/cpu/raster.ts -o public/assets/raster-basic.wasm --runtime stub --optimize --noAssert",
     "shots": "node scripts/visual.mjs",
     "verify": "node scripts/verify.mjs",
-    "bench": "node scripts/bench.mjs"
+    "bench": "node scripts/bench.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "test:hud": "node scripts/hud.mjs",
+    "audit:street": "tsx tests/street-audit.ts",
+    "motion": "node scripts/motion.mjs",
+    "proofs": "bash scripts/proofs.sh"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.19.3",
@@ -29,6 +34,8 @@
     "assemblyscript": "^0.28.21",
     "draco3dgltf": "^1.5.7",
     "playwright-core": "^1.55.0",
+    "pngjs": "7.0.0",
+    "prettier": "3.8.3",
     "tsx": "^4.20.0",
     "typescript": "~5.9.2",
     "vite": "^7.2.0"

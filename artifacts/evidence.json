@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "runId": "mp04-pass-5",
+  "captures": [
+    { "mode": "desktop", "state": "hero", "report": "docs/qa/final/hero.json" },
+    { "mode": "desktop", "state": "wave", "report": "docs/qa/final/wave.json" },
+    { "mode": "desktop", "state": "cockpit", "report": "docs/qa/final/cockpit.json" },
+    { "mode": "desktop", "state": "turn", "report": "docs/qa/final/turn.json" },
+    { "mode": "desktop", "state": "vista", "report": "docs/qa/final/vista.json" },
+    { "mode": "mobile", "state": "mobile", "report": "docs/qa/final/mobile.json" }
+  ],
+  "artifacts": [
+    "public/assets/auto.glb",
+    "public/assets/npc_rigged.glb",
+    "public/assets/bazaar.glb",
+    "public/assets/lod.glb",
+    "docs/proofs/turntable.jpg",
+    "docs/proofs/walk.jpg",
+    "docs/proofs/wave.jpg",
+    "docs/qa/compare.jpg",
+    "docs/qa/motion.mp4",
+    "docs/qa/motion.json",
+    "docs/qa/browser.json",
+    "docs/qa/street.json",
+    "docs/qa/hud.json",
+    "docs/qa/timings.json",
+    "docs/qa/production.json"
+  ]
+}
