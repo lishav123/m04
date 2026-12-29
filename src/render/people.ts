@@ -4,8 +4,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import type { Game } from '../game'
 import { stride, type Person, type Activity } from '../pedestrians'
-import { approach } from '../street'
+import { approach, smooth } from '../street'
 import poses from '../poses.json'
+import { Driver } from './driver'
+import type { Assets } from './assets'
 
 const palettes=[
   // Kurta, trousers, shawl, complexion tint, hair.
@@ -45,21 +47,31 @@ export class Actor {
     })) as Record<Activity,T.AnimationAction>
     const layers:T.SkinnedMesh[]=[]
     this.root.traverse(m=>{ if(m instanceof T.SkinnedMesh) layers.push(m) })
-    const mesh=this.mesh=layers[0]
+    const outfit=layers.filter(layer=>{
+      switch(layer.name){
+        case 'Spectacles':return [2,3,6].includes(palette)
+        case 'Topi':return [2,5].includes(palette)
+        case 'Moustache':return ![1,4,6].includes(palette)
+        case 'Edging':
+        case 'Scarf':return ![1,4,7].includes(palette)
+        default:return true
+      }
+    })
+    const mesh=this.mesh=outfit[0]
     let start=0
-    for(const layer of layers){
+    for(const layer of outfit){
       const end=start+layer.geometry.attributes.position.count
       this.ranges.push({key:layer.name,start,end})
       start=end
     }
-    mesh.geometry=mergeGeometries(layers.map(m=>m.geometry))
+    mesh.geometry=mergeGeometries(outfit.map(m=>m.geometry))
     mesh.material=material.clone()
     mesh.name='Wardrobe'
     mesh.receiveShadow=true;mesh.castShadow=true
     // A fixed conservative sphere avoids a CPU skin pass for culling.
     mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.95,0),1.26)
     this.original=mesh.geometry.getAttribute('color').clone() as T.BufferAttribute
-    for(const layer of layers.slice(1))layer.removeFromParent()
+    for(const layer of layers)if(layer!==mesh)layer.removeFromParent()
     this.poseBones=mesh.skeleton.bones.map(bone=>({bone,name:bone.name as keyof typeof poses.Bench}))
     this.dress(palette)
   }
@@ -71,16 +83,16 @@ export class Actor {
     const base=this.original,c=this.mesh.geometry.getAttribute('color')
     for(const {key,start,end} of this.ranges){
       const shade=new T.Color(tint[key]??0xffffff)
-      if(key==='Hair' && (palette===2||palette===5))shade.multiplyScalar(5)
+      if((key==='Hair'||key==='Moustache') && (palette===2||palette===5))shade.setRGB(6.1,9.41,11.24)
       for(let i=start;i<end;i++) c.setXYZ(i,base.getX(i)*shade.r,base.getY(i)*shade.g,base.getZ(i)*shade.b)
     }
     c.needsUpdate=true
   }
-  seat(blend:number,pose:Pose) {
+  seat(blend:number,pose:Pose,height=.73) {
     for(const {bone,name} of this.poseBones){
       targetRotation.fromArray(poses[pose][name]).normalize()
       bone.quaternion.slerp(targetRotation,blend)
-      if(name==='Hips') bone.position.y=T.MathUtils.lerp(bone.position.y,.73,blend)
+      if(name==='Hips') bone.position.y=T.MathUtils.lerp(bone.position.y,height,blend)
     }
   }
   update(p:Person,dt:number,fast:boolean,distance:number) {
@@ -101,16 +113,28 @@ export class Actor {
     }
     this.active=kind
     this.mixer.update(dt)
-    if(p.seated>0) this.seat(p.seated,'Bench')
+    const u=p.seated
+    if(u>=1)this.seat(1,'Bench')
+    else if(u>0) {
+      this.seat(smooth(u/.172),'Duck',.578)
+      this.seat(smooth((u-.172)/.139),'Climb',.589)
+      this.seat(smooth((u-.283)/.128),'Pivot',.594)
+      const slide=smooth((u-.71)/.29)
+      this.seat(slide,'Bench',.73+.026*Math.sin(Math.PI*slide))
+    }
   }
 }
 
 export class Crowd {
   actors:Actor[]
   driver:Actor
+  private grips:Driver
   root=new T.Group()
-  constructor(model:GLTF,game:Game,car:T.Group){
-    const material=new T.MeshStandardMaterial({roughness:.85,vertexColors:true,side:T.DoubleSide})
+  constructor(assets:Assets,game:Game,car:T.Group){
+    const model=assets.person
+    const material=assets.material('weave',.92,0,.257)
+    material.side=T.DoubleSide
+    material.color.setScalar(1.17)
     this.actors=[...game.people,game.rider].map(p=>{
       const actor=new Actor(model,material,p.phase,p.palette)
       this.root.add(actor.root)
@@ -122,9 +146,10 @@ export class Crowd {
     this.driver.root.position.set(0,0,-.107)
     this.driver.mesh.castShadow=false
     car.add(this.driver.root)
+    this.grips=new Driver(this.driver.mesh)
   }
   update(game:Game,dt:number,cockpit:boolean,fast:boolean) {
-    this.driver.root.visible=!cockpit
+    this.grips.update(game.auto.steer,cockpit)
     for(const [i,p] of [...game.people,game.rider].entries()) {
       this.actors[i].update(p,dt,fast,Math.abs(game.auto.s-p.s))
     }

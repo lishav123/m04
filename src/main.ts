@@ -31,7 +31,7 @@ async function init(){
   const game = new Game()
   const bazaar = new Bazaar(assets)
   const player = new Rickshaw(assets)
-  const crowd=new Crowd(assets.person,game,player.body)
+  const crowd=new Crowd(assets,game,player.body)
   const route=new Route()
   scene.add(bazaar.root,player.root,crowd.root,route.root)
   lighting?.install(assets.lod.scene)

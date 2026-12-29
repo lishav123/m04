@@ -3,6 +3,7 @@ import type { Assets } from './assets'
 import type { Game } from '../game'
 import { wheelPoints, radius } from '../auto'
 import { v } from './geometry'
+import {steeringPivot} from './driver'
 
 function display(w:number,h:number) {
   const el=document.createElement('canvas')
@@ -58,7 +59,7 @@ export class Rickshaw {
       mesh.castShadow=['Enamel','Vinyl','Canvas','Wheel'].includes(name)
       if(name==='Handlebar' || name==='Fork'){
         const pivot=name==='Handlebar'?this.bar:this.fork
-        pivot.position.set(0,0,name==='Handlebar'?-.54:-.97)
+        pivot.position.set(0,0,name==='Handlebar'?steeringPivot:-.97)
         mesh.position.copy(pivot.position).negate()
         pivot.add(mesh)
       } else if(name==='Wheel'){

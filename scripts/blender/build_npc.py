@@ -13,8 +13,8 @@ start()
 H,K,A = .921,.512,.108
 shoulder, elbow, wrist = 1.382,1.081,.832
 skin='ae633f'; dark='723c29'; hair='271d1b'
-layers={name:Batch(name,2.2,False) for name in ('Face','Hair','Kurta','Trousers','Scarf','Shoes','Details')}
-face,cap,shirt,pants,scarf,boots,trim = layers.values()
+layers={name:Batch(name,2.2,False) for name in ('Face','Hair','Kurta','Trousers','Scarf','Shoes','Details','Topi','Spectacles','Moustache','Edging')}
+face,cap,shirt,pants,scarf,boots,trim,topi,specs,stache,edging = layers.values()
 sides=[(-1,'R'),(1,'L')]
 
 def sat(v):return min(1,max(0,v))
@@ -104,7 +104,7 @@ shirt.weight={'Spine':1}
 profile(shirt,[(1.427,0,.002,.099,.088),(1.463,0,0,.082,.075),(1.489,0,.002,.078,.073)],'f9eacc',18)
 
 # Cotton scarf loops behind the neck, two asymmetrical pleated tails.
-scarf.weight=body
+edging.weight=scarf.weight=body
 for s,_ in sides:
     bottom=.796 if s<0 else 1.017
     rows=[]
@@ -114,18 +114,18 @@ for s,_ in sides:
         cx=s*(.102+.027*sin(t*4.1+.65)+.011*(1-t))
         y=-.151-.023*(1-t)**3+.009*sin(2.5*t)
         rows.append([(cx+u*.051,y+.006*sin(u*7+j*.13)+.004*cos(u*3),z+.013*u*s) for u in [-1,-.75,-.5,-.25,0,.25,.5,.75,1]])
-    for y,z,cx in [(-.122,1.458,.109),(-.068,1.478,.113),(-.008,1.479,.116),(.058,1.46,.093),(.106,1.427,.062),(.113,1.297,.045)]:
+    for y,z,cx in [(-.122,1.458,.109),(-.068,1.478,.113),(-.008,1.479,.116),(.073,1.464,.093),(.127,1.433,.074),(.151,1.388,.060),(.149,1.349,.047)]:
         rows.append([(cx*s+u*.051,y+.005*sin(6*u),z+.011*cos(8*u)) for u in [-1,-.75,-.5,-.25,0,.25,.5,.75,1]])
     scarf.loft(rows,lambda j,i,p: color('fffbf0',.6 if i in (2,6) else 1),cap=False,closed=False)
-    for i in (0,8): trim.tube([row[i] for row in rows],.0023,'e8bc6e',4)
+    for i in (0,8): edging.tube([row[i] for row in rows],.0023,'e8bc6e',4)
     for i,p in enumerate(rows[0]):
         scarf.tube([p,V(p)+V((.004*sin(i),.002,-.044+.012*cos(i*6.7)))],.0035,'f7eddf',5)
-    for j in (0,1): trim.tube(rows[j],.003,'eeba62',4)
+    for j in (0,1): edging.tube(rows[j],.003,'eeba62',4)
 
 # Head. Cross sections shape the jaw, cheekbones, brow and cranium.
 face.weight=lambda p: blend('Spine','Head',(p[2]-1.455)/.058)
 profile(face,[(1.417,0,.009,.062,.059),(1.482,0,.011,.057,.056),(1.557,0,.006,.06,.062)],skin,14,0,[.42,.65,.71])
-for m in (face,cap,trim): m.weight={'Head':1}
+for m in (face,cap,trim,topi,specs,stache): m.weight={'Head':1}
 head=[
 (1.491,.026,.032,-.047),(1.502,.044,.052,-.035),(1.514,.055,.066,-.021),
 (1.534,.066,.076,-.011),(1.556,.069,.083,-.003),(1.577,.076,.087,.001),
@@ -158,10 +158,10 @@ for s,_ in sides:
     trim.oval((cx,-.0828,1.599),(.006,.003,.006),'2d1913',10,5)
     trim.oval((cx-.001,-.0856,1.601),(.0014,.0009,.0013),'ffebcb',6,4)
     face.tube([(s*.014,-.084,1.598),(s*.031,-.084,1.606),(s*.043,-.079,1.605),(s*.053,-.071,1.6)],.0024,'4c281f',6)
-    cap.tube([(s*.012,-.089,1.616),(s*.022,-.088,1.619),(s*.043,-.081,1.622),(s*.06,-.064,1.617)],[.004,.005,.005,.002],hair,6)
-    cap.tube([(s*.002,-.094,1.549),(s*.015,-.094,1.548),(s*.03,-.089,1.541),(s*.037,-.083,1.532)],[.005,.007,.005,.002],hair,6)
+    cap.tube([(s*.012,-.089,1.619),(s*.022,-.088,1.623),(s*.043,-.081,1.622),(s*.06,-.064,1.617)],[.004,.005,.005,.002],hair,6)
+    stache.tube([(s*.002,-.094,1.549),(s*.015,-.094,1.548),(s*.03,-.089,1.541),(s*.036,-.083,1.537)],[.005,.007,.005,.002],hair,6)
     cap.tube([(s*.071,-.029,1.642),(s*.073,-.026,1.607),(s*.074,-.023,1.571)],[.013,.009,.005],hair,7)
-face.tube([(-.029,-.087,1.535),(-.012,-.093,1.532),(0,-.094,1.531),(.012,-.093,1.532),(.029,-.087,1.535)],[.002,.004,.004,.004,.002],'713521',6)
+face.tube([(-.029,-.087,1.538),(-.012,-.093,1.532),(0,-.094,1.531),(.012,-.093,1.532),(.029,-.087,1.538)],[.002,.004,.004,.004,.002],'713521',6)
 face.tube([(-.017,-.092,1.528),(0,-.094,1.527),(.017,-.092,1.528)],.0034,'b9654e',6)
 profile(cap,[(1.524,0,.066,.04,.021),(1.558,0,.057,.067,.041),(1.627,0,.029,.082,.078),
     (1.664,0,.01,.083,.099),(1.698,-.005,.004,.081,.094),(1.728,-.011,0,.055,.069),
@@ -171,6 +171,19 @@ for j in range(8):
     cap.tube([(.052,-.061+.011*t,1.673+.021*t),(.019,-.08+.02*t,1.678+.041*t),
         (-.028,-.077+.023*t,1.668+.056*t),(-.06,-.05+.014*t,1.664+.035*t),(-.076,-.013,1.643+.02*t)],
         [.009,.014,.018,.015,.006],color(hair,.84+.23*(j%3)),7)
+
+# Optional pieces on this same skeleton. The runtime batches a chosen
+# combination of them with each person's clothing.
+topi.lathe((0,.004,1.636),Z,[(0,.103),(.012,.104),(.024,.102),(.09,.099),(.114,.084),(.121,.052)],'fff7de',24)
+for z in [1.644,1.654,1.705,1.712]:
+    topi.lathe((0,.004,z),Z,[(0,.1045),(.003,.1045)],'dcb972',24)
+for j in range(20):
+    a=TAU*j/20
+    topi.tube([(.102*cos(a+t),.004+.102*sin(a+t),z) for t,z in [(-.151,1.681),(0,1.701),(.151,1.681),(0,1.659),(-.151,1.681)]],.0028,'bb9043',4)
+for s,_ in sides:
+    specs.tube([(.035*s+.027*u,-.101+.008*u*s,1.597+.021*v) for u,v in circle(16)],.0028,'413024',5,loop=True)
+    specs.tube([(.062*s,-.093,1.602),(.076*s,-.081,1.607),(.083*s,-.007,1.606),(.082*s,.016,1.578)],.003,'473124',5)
+specs.tube([(-.011,-.108,1.601),(0,-.11,1.603),(.011,-.108,1.601)],.003,'473124',5)
 
 # Build the rest hierarchy. All deformations are convex combinations of
 # adjacent joints. Animation angles below describe world deltas from rest.
@@ -210,6 +223,7 @@ def pose(act,t):
     wave=act=='Wave'
     seat=act in ('Bench','Drive')
     drive=act=='Drive'
+    crouch=act in ('Duck','Climb','Pivot')
     a=t*TAU
     # Offset is zero laterally during gait so planted foot paths are straight.
     z=-.076+.039*sin(a)**2 if walk else -.017+.003*sin(a)
@@ -217,9 +231,15 @@ def pose(act,t):
     delta={'Hips':rx(0)}
     delta['Spine']=rx(-.06 if walk else .018*sin(a))@rz(.11*cos(a) if walk else .018*cos(a))
     delta['Head']=rx(-.026+.021*sin(a))@rz(.04*cos(a) if walk else .106*sin(a))
+    if wave:
+        delta['Spine']=ry(-.026-.027*sin(a))@rz(.052-.024*cos(a))
+        delta['Head']=rx(.027*sin(a))@ry(.028-.044*cos(a))@rz(.061*sin(a))
     if seat:
         delta['Spine']=rx(-.06 if drive else .012)
         delta['Head']=rx(0)
+    if crouch:
+        delta['Spine']=rx(.613 if act=='Duck' else .426)
+        delta['Head']=rx(.443)
     for s,suf in sides:
         f=(t+(0 if s==1 else .5))%1
         fwd=cos(f*TAU)
@@ -239,7 +259,13 @@ def pose(act,t):
         thigh=atan2(y,d)-acos(min(1,(hyp*hyp+l1*l1-l2*l2)/(2*l1*hyp)))
         shin=atan2(y,d)+acos(min(1,(hyp*hyp+l2*l2-l1*l1)/(2*l2*hyp)))
         if seat:
-            thigh=-1.59; shin=-.21; pitch=-.08
+            thigh=-2.006; shin=-.062; pitch=0
+        if crouch:
+            # Right foot finds the running board first. Draw the other
+            # leg in and rotate both knees forward to sit on the bench.
+            thigh=-.957; shin=.957
+            if act=='Pivot' or (act=='Climb' and s<0):
+                thigh=-2.291; shin=.475
         delta['Thigh'+suf]=rx(thigh)
         delta['Shin'+suf]=rx(shin)
         delta['Foot'+suf]=rx(pitch)
@@ -248,13 +274,17 @@ def pose(act,t):
         lower=rx(swing-.19)@ry(s*.052)
         hand=lower@rz(s*1.03)
         if wave and s==-1:
-            upper=rx(-.25)@ry(1.025+.056*sin(a))
-            lower=rx(.17)@ry(2.91+.22*sin(a*2))
-            hand=rx(.18)@ry(3.12+.42*sin(a*2+.27))
+            upper=rx(-.403)@ry(1.077+.089*sin(a))
+            lower=rx(.352)@ry(3.054+.21*sin(a*2))
+            hand=rx(.26)@ry(3.152+.44*sin(a*2+.27))
         if seat:
             upper=rx(-.46 if drive else -.14)
             lower=rx(-1.69 if drive else -1.12)
-            hand=rx(-1.2)@rz(.75*s)
+            hand=rx(-pi/2) if drive else rx(-1.2)@rz(.75*s)
+        if crouch:
+            upper=rx(-.27)@ry(.134*s)
+            lower=rx(-1.32)@ry(.167*s)
+            hand=rx(-1.16)@rz(.75*s)
         delta['Arm'+suf]=upper
         delta['Forearm'+suf]=lower
         delta['Hand'+suf]=hand
@@ -282,7 +312,7 @@ rig.animation_data.action=None
 # Runtime overrides use local rest-relative rotations. Capture world targets
 # through the exact same rest bases as the exported armature.
 poses={}
-for name in ('Bench','Drive'):
+for name in ('Bench','Drive','Duck','Climb','Pivot'):
     pose(name,0)
     bpy.context.view_layer.update()
     poses[name]={}
@@ -294,6 +324,7 @@ for name in ('Bench','Drive'):
 for b in rig.pose.bones: b.matrix_basis=Matrix.Identity(4)
 bpy.context.scene.frame_set(1)
 export('npc_rigged',True)
+for piece in ('Topi','Spectacles'): bpy.data.objects[piece].hide_render=True
 for part,hue in [('Kurta','147e83'),('Scarf','ee7d22'),('Trousers','f5e1c1')]:
     nt=bpy.data.materials[part].node_tree
     tint=nt.nodes.new('ShaderNodeMixRGB')

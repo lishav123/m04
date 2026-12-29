@@ -20,7 +20,7 @@ export class Assets {
     const texLoader = new T.TextureLoader()
     const names = ['asphalt','asphalt-n','asphalt-orm','paint','paint-n','paint-orm',
       'concrete','concrete-n','plaster','plaster-n','brick','brick-n','weave','weave-n','leaves','lettering',
-      'contact','posters','shelves','shops0','shops1','shops2','shops0-r','shops1-r','shops2-r']
+      'contact','posters','shelves','market','steam','shops0','shops1','shops2','shops0-r','shops1-r','shops2-r']
     const maps = names.map(async name=>{
       const tex = await texLoader.loadAsync(base+name+'.webp')
       tex.name = name

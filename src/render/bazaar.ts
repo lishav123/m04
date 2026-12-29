@@ -62,9 +62,11 @@ export class Bazaar {
   shadows:Shadows
   private surfaces = {
     signs:[new Surface(),new Surface(),new Surface()], shelves:new Surface(),
-    posters:new Surface(), brick:new Surface(), stone:new Surface(), metal:new Surface(),
+    posters:new Surface(), market:new Surface(), steam:new Surface(), brick:new Surface(), stone:new Surface(), metal:new Surface(),
     cloth:new Surface(), lamps:new Surface(), glow:new Surface(), leaves:new Surface(),
   }
+  private steam!:T.Mesh
+  private plumes!:Float32Array
   private palette = new Map<string,T.Material>()
   private rand = random(2718)
   constructor(private assets:Assets) {
@@ -91,7 +93,7 @@ export class Bazaar {
     this.surfaces.signs[Math.floor(index/16)].panel(p,along,v(0,height,0),neutral,tile(index%16,2,8))
   }
   private shop(side:Side,i:number) {
-    const {shelves,posters,brick,stone,metal,cloth,lamps,leaves}=this.surfaces
+    const {shelves,posters,market,brick,stone,metal,cloth,lamps,leaves}=this.surfaces
     const rand=this.rand
     const shop=i+(side===1?20:0),k=fronts[side===1?1:0][i]
     const s=3+i*6
@@ -129,6 +131,37 @@ export class Bazaar {
         const p=at(bx+sign*.056,2.989,1.01)
         this.sign(40+shop%8,p,out.clone().multiplyScalar(-sign*wide),.83)
       }
+    }
+    if([2,10,16,25,31,36].includes(shop)){
+      // Different fabric, folds and hems on each shop's sari rail.
+      const variations=random(987+shop)
+      const length=k===3?.35:1.48
+      const origin=k===3?2.25:2.26
+      const anchor=k===3?.133:.044
+      metal.box(at(.04,origin,anchor),4.36,.037,.037,yaw,0x695441)
+      for(let n=0;n<6;n++){
+        const x=-2.14+n*.699
+        const index=(n+i)%4
+        const h=length*(.82+variations()*.171)
+        for(let fold=0;fold<9;fold++){
+          const u=fold/9, u2=(fold+1)/9
+          const hem=(u:number)=>origin-h+.018*Math.sin((u+n)*5.2)
+          const depth=(u:number)=>anchor+.05+.043*Math.sin(5*Math.PI*u+.514*n)
+          market.quad(at(x+.643*u,hem(u),depth(u)),at(x+.643*u2,hem(u2),depth(u2)),
+            at(x+.643*u2,origin,depth(u2)),at(x+.643*u,origin,depth(u)),
+            neutral.clone().multiplyScalar(fold%3===1?.717:1.244),[(index+u)*.25,.003,(index+u2)*.25,.498])
+        }
+      }
+    }
+    if(shop===4){
+      for(const x of [-1.53,1.49]){
+        const size=x<0?.71:.579
+        stone.box(at(x,1.67,.109),size+.062,size+.062,.071,yaw,0x36251e)
+        market.panel(at(x,1.67,.146),along.clone().multiplyScalar(size),v(0,size,0),neutral,tile(1,2,2))
+      }
+    }
+    if([1,3,13,19,28,35,39].includes(shop)){
+      market.panel(at(-.895,.429,-.298),along.clone().multiplyScalar(.475),v(0,.471,0),neutral,tile(0,2,2))
     }
     // Weathered paper, repointed masonry and mismatched roadside repairs.
     for(let j=0;j<4;j++) {
@@ -190,6 +223,22 @@ export class Bazaar {
       this.shadows.add(p.clone().addScaledVector(up,.012),o.halfS*3+.38,o.halfX*3+.4,yaw)
       if(o.kind==='chai'){
         this.shadows.add(p.clone().addScaledVector(up,.011),2.93,1.43,yaw)
+        const local=(x:number,y:number,z:number)=>p.clone().add(v(x,y,z).applyAxisAngle(up,yaw))
+        const across=v(1,0,0).applyAxisAngle(up,yaw)
+        const out=v(0,0,1).applyAxisAngle(up,yaw)
+        for(const sign of [-1,1]){
+          this.surfaces.market.panel(local(sign*1.066,.491,.0),out.clone().multiplyScalar(-sign*.61),v(0,.607,0),
+            neutral,tile(0,2,2))
+          this.surfaces.metal.box(local(sign*1.069,.49,.362),.025,.6,.037,yaw,0xdb912a)
+          this.surfaces.metal.box(local(sign*1.069,.49,-.362),.025,.6,.037,yaw,0xdb912a)
+          this.surfaces.market.panel(local(sign*.698,.488,.539),across.clone().multiplyScalar(.465),v(0,.483,0),neutral,tile(0,2,2))
+        }
+        for(const [i,x] of [.312,.745].entries()){
+          const top=local(x,1.723,.296)
+          const size=i===0?.537:.446
+          this.surfaces.steam.panel(top,across.clone().multiplyScalar(size),v(0,.618,0))
+          this.surfaces.steam.panel(top,out.clone().multiplyScalar(size),v(0,.586,0))
+        }
         this.sign(40,p.clone().add(v(0,1.981,.67).applyAxisAngle(up,yaw)),v(2.227,0,0).applyAxisAngle(up,yaw),.313)
       }
       if(o.kind==='fruit')for(const x of [-.693,.693]) for(const z of [-.476,.476]){
@@ -230,7 +279,7 @@ export class Bazaar {
     }
   }
   private finish(){
-    const {signs,shelves,posters,brick,stone,metal,cloth,lamps,leaves,glow}=this.surfaces
+    const {signs,shelves,posters,brick,stone,metal,cloth,lamps,leaves,glow,market,steam}=this.surfaces
     const assets=this.assets
     for(const i of six.slice(0,3)){
       const map=assets.tex('shops'+i), wear=assets.tex('shops'+i+'-r')
@@ -239,6 +288,14 @@ export class Bazaar {
       }))
     }
     shelves.build(this.root,'Provisions',new T.MeshBasicMaterial({map:assets.tex('shelves'),color:0xd7a478}))
+    const print=assets.material('weave',.87,0,.24)
+    print.map=assets.tex('market')
+    print.side=T.DoubleSide
+    market.build(this.root,'Painted tin and silk',print)
+    this.steam=steam.build(this.root,'Tea steam',new T.MeshBasicMaterial({
+      map:assets.tex('steam'),transparent:true,opacity:.592,side:T.DoubleSide,depthWrite:false,forceSinglePass:true
+    }),false,false)
+    this.plumes=new Float32Array(this.steam.geometry.attributes.position.array)
     posters.build(this.root,'Printed notices',new T.MeshLambertMaterial({map:assets.tex('posters')}))
     brick.build(this.root,'Patched brick',assets.material('brick'))
     const rock=assets.material('plaster')
@@ -256,6 +313,15 @@ export class Bazaar {
     this.batches.finish()
   }
   update(game:Game,fast:boolean){
+    const pos=this.steam.geometry.attributes.position
+    for(let i=0;i<pos.count;i+=4){
+      const t=game.elapsed*2.131+i
+      for(const k of [i+2,i+3]) {
+        pos.setX(k,this.plumes[k*3]+.081*Math.sin(t))
+        pos.setY(k,this.plumes[k*3+1]+.098*Math.cos(t*.84))
+      }
+    }
+    pos.needsUpdate=true
     this.shadows.update(game)
     this.batches.update(game.auto.s,Math.cos(game.auto.yaw),fast)
   }

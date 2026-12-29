@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Auto } from './auto'
-import { angleDiff, center, clamp, width } from './street'
+import { angleDiff, center, clamp, smooth, width } from './street'
 
 export class CameraRig {
   camera = new THREE.PerspectiveCamera(56,innerWidth/innerHeight,0.035,216)
@@ -26,8 +26,14 @@ export class CameraRig {
       const s = a.s - Math.cos(yaw)*back - Math.sin(yaw)*off
       const x = a.x - Math.sin(yaw)*back + Math.cos(yaw)*off
       const half = width(s)-0.5
-      c.position.set(clamp(x,center(s)-half,center(s)+half),1.23+narrow*.69+0.136*Math.abs(a.speed),-s)
-      c.lookAt(a.x+Math.sin(yaw)*2.01,1.01+Math.abs(a.speed)*.018,-a.s-Math.cos(yaw)*2.01)
+      // On tight turns a wall may take away most of the follow distance.
+      // Lift into a brief overhead shot to keep the entire auto in frame.
+      const eyeX=clamp(x,center(s)-half,center(s)+half)
+      const distance=Math.hypot(eyeX-a.x,s-a.s)
+      const lift=smooth((back+.18-distance)/2.463)
+      const look=2.01*(1-lift)
+      c.position.set(eyeX,1.23+narrow*.69+0.136*Math.abs(a.speed)+lift*back*.864,-s)
+      c.lookAt(a.x+Math.sin(yaw)*look,1.01+Math.abs(a.speed)*.018-.175*lift,-a.s-Math.cos(yaw)*look)
     }
     c.updateProjectionMatrix()
   }

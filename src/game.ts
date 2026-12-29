@@ -8,6 +8,7 @@ const trips = [
   { pickup:77, drop:14.5, side:1 as Side, dir:-1, name:'Chai Bazaar' },
 ]
 export const ring = { x:1.98, s:2.45 }
+const boardingTime = 1.48
 const parking = { ...neutral, brake:true }
 
 export class Game {
@@ -70,26 +71,35 @@ export class Game {
   private beginTransfer() {
     const pickup = this.stage==='pickup'
     this.setStage(pickup ? 'boarding' : 'exiting')
-    this.entrance = this.cabin(-0.94,0.16)
-    this.transition = 0.9 + distance(this.entrance,this.waitPoint(this.target.s))/1.32
+    this.entrance = this.cabin(-1.084,0.307)
+    this.transition = boardingTime + Math.max(.425,distance(this.entrance,this.waitPoint(this.target.s))/1.32)
   }
   private transfer() {
     const boarding = this.stage==='boarding'
     const a = this.auto, p = this.rider
     const remaining = boarding ? this.stageTime : this.transition-this.stageTime
-    const walk = clamp(remaining / (this.transition-0.9),0,1)
-    const enter = smooth((remaining-this.transition+0.9)/0.9)
-    const from = this.waitPoint(this.target.s), door = this.entrance, seat = this.cabin(-0.13,0.68)
+    const walkingTime=this.transition-boardingTime
+    const walk = clamp(remaining / walkingTime,0,1)
+    const enter = clamp((remaining-walkingTime)/boardingTime,0,1)
+    const from = this.waitPoint(this.target.s), door = this.entrance
     const previous = {x:p.x,s:p.s}
-    p.x = mix(mix(from.x,door.x,walk),seat.x,enter)
-    p.s = mix(mix(from.s,door.s,walk),seat.s,enter)
+    // Duck at the door, set one foot on the running board, then swing
+    // the knees towards the front before sliding back onto the bench.
+    const across = smooth((enter-.298)/.484)
+    const back = smooth((enter-.533)/.25)
+    const inside = this.cabin(mix(-1.084,-.13,across),mix(.307,.68,back))
+    p.x = mix(from.x,enter>0?inside.x:door.x,walk)
+    p.s = mix(from.s,enter>0?inside.s:door.s,walk)
     const edge = (p.x - curb(p.s,this.trip.side))*this.trip.side
-    p.y = curbHeight*smooth((edge+0.12)/0.24)
+    p.y = curbHeight*smooth((edge+0.12)/0.24)*(1-smooth(enter/.18))
     p.seated = enter
     p.speed = distance(p,previous)/step
-    p.activity = p.speed > 0.05 && enter<0.05 ? 'Walk' : 'Idle'
+    p.activity = p.speed > 0.05 && !enter ? 'Walk' : 'Idle'
     const toward = Math.atan2(door.x-from.x,door.s-from.s) + (boarding?0:Math.PI)
-    p.yaw += angleDiff(p.yaw,toward + angleDiff(toward,a.yaw)*enter)*0.23
+    const faceDoor = a.yaw+Math.PI/2
+    const angle=toward + angleDiff(toward,faceDoor)*smooth((walk-.77)/.23)
+        - Math.PI/2*smooth((enter-.666)/.221)
+    p.yaw += angleDiff(p.yaw,angle)*0.315
     if(this.stageTime < this.transition) return
     p.speed = 0; p.activity = 'Idle'
     if (boarding) {

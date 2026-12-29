@@ -43,11 +43,13 @@ panel(rub,[(.958,1.27,-1.274,-1.04,.107),(.981,1.266,-1.271,-1.044,.105)],black,
 for side in (-1,1):
     arch=[(-.43,.268)]+[(-.73+.306*cos(i*pi/16),.222+.306*sin(i*pi/16)) for i in range(17)]+[(-1.08,.27)]
     for (y,z),(y2,z2) in zip(arch,arch[1:]):
-        pts=[(side*.641,y,z),(side*.641,y2,z2),(side*.641,y2,.92),(side*.641,y,.92)]
+        # Keep the top of the wheel arch below the passenger's thigh.
+        cap=.535 if (y+y2)*.5>-.639 else .92
+        pts=[(side*.641,y,z),(side*.641,y2,z2),(side*.641,y2,cap),(side*.641,y,cap)]
         paint.quad(pts if side<0 else pts[::-1],green)
-    paint.box((side*.608,-.78,.931),(.071,.707,.05),gold,.008)
-    rub.box((side*.606,-.78,.971),(.069,.707,.025),black,.008)
-    rub.box((side*.57,-.792,.757),(.029,.641,.39),vinyl,.01)
+    paint.box((side*.608,-.878,.931),(.071,.51,.05),gold,.008)
+    rub.box((side*.606,-.878,.971),(.069,.51,.025),black,.008)
+    rub.box((side*.57,-.89,.757),(.029,.481,.39),vinyl,.01)
 for side in (-1,1):
     x=side*.621
     steel.box((x,0.19,.27),(.045,1.07,.034),silver,.008)
@@ -60,18 +62,18 @@ for side in (-1,1):
     rail(steel,[(x+side*.034,y,z+.024) for x,y,z in p],.009,silver)
     rub.box((side*.544,-1.025,.191),(.195,.025,.154),black,.008)
     for j in range(3): rub.box((side*.544,-1.042,.128+j*.019),(.18,.006,.006),'423d36')
-    rail(steel,[(side*.61,-.49,.565),(side*.61,-.285,.58),(side*.61,-.25,.625),(side*.61,-.25,.79),(side*.61,-.286,.83),(side*.61,-.55,.85)],.016,silver)
-    rub.box((side*.61,-.438,.836),(.068,.323,.055),vinyl,.016)
+    rail(steel,[(side*.61,-.794,.565),(side*.61,-.686,.58),(side*.61,-.65,.625),(side*.61,-.65,.79),(side*.61,-.687,.83),(side*.61,-.858,.85)],.016,silver)
+    rub.box((side*.61,-.766,.836),(.068,.224,.055),vinyl,.016)
     # High and low doorway bars with rolled-up privacy curtains.
-    rail(steel,[(x,.03,.355),(x,.03,1.48)],.0195,silver)
-    rail(steel,[(x,-.48,.945),(x,-.48,1.48)],.016,silver)
-    rail(steel,[(x,.025,.72),(x-.072*side,.11,.766),(x-.072*side,.25,.766),(x,.31,.724)],.014,silver)
-    rail(canvas,[(side*.60,-.48,1.455),(side*.63,.11,1.44),(side*.595,.716,1.465)],.058,cloth,12)
+    rail(steel,[(x,.157,.355),(x,.157,1.48)],.0195,silver)
+    rail(steel,[(x,-.675,.945),(x,-.675,1.48)],.016,silver)
+    rail(steel,[(x,.157,.72),(x-.072*side,.215,.766),(x-.072*side,.32,.766),(x,.405,.724)],.014,silver)
+    rail(canvas,[(side*.60,-.681,1.455),(side*.63,.11,1.44),(side*.595,.716,1.465)],.058,cloth,12)
     for y in (-.31,.17,.59):
         canvas.lathe((side*.623,y,1.448),Y,[(-.015,.058),(0,.061),(.016,.059)],'8e7350',10)
     # Open body shell stays above the bench cushion.
-    paint.box((side*.617,-.465,.698),(.063,.105,.474),green,.022)
-    paint.box((side*.611,-.466,.91),(.068,.113,.034),gold,.007)
+    paint.box((side*.617,-.687,.698),(.063,.105,.474),green,.022)
+    paint.box((side*.611,-.688,.91),(.068,.113,.034),gold,.007)
     rub.box((side*.565,-.996,1.13),(.061,.14,.38),vinyl,.02)
 # Serviceable exhaust with a single soot-black tip.
 rail(steel,[(.311,-.806,.213),(.311,-1.06,.161),(.347,-1.264,.154)],.028,'675951',10)
@@ -158,7 +160,7 @@ axis=(0,-.72,.69)
 rub.lathe(pod,axis,[(-.07,.082),(0,.102),(.015,.103)],black,32)
 steel.lathe(pod,axis,[(.014,.104),(.018,.106),(.024,.099)],silver,32)
 rub.lathe(pod,axis,[(.022,.096),(.025,.095)],'191c1b',32)
-rail(steer,[(-.285,.412,.822),(-.18,.47,.842),(-.10,.52,.855),(0,.54,.846),(.10,.52,.855),(.18,.47,.842),(.285,.412,.822)],.017,silver,10)
+rail(steer,[(-.255,.446,.822),(-.18,.47,.842),(-.10,.52,.855),(0,.54,.846),(.10,.52,.855),(.18,.47,.842),(.255,.446,.822)],.017,silver,10)
 for side in (-1,1):
     ax=(side,-.29,0)
     grip=(side*.227,.452,.824)
@@ -227,15 +229,15 @@ for side in (-1,1):
         for i in range(27):
             a=min(1,i/6)*pi/2
             x=.502+.128*sin(a)+.012*sin(34*i/26+3*t)*sin(pi*t)
-            y=-1.127-.127*cos(a)+max(0,(i-6)/20)*.663+.017*t
+            y=-1.127-.127*cos(a)+max(0,(i-6)/20)*.475+.017*t
             pts.append((x*side,y,.972+.526*t))
         rings.append(pts if side==1 else list(reversed(pts)))
     canvas.loft(rings,cloth,cap=False,closed=False)
-    rail(canvas,[(side*.634,-.467,.957),(side*.638,-.49,1.171),(side*.624,-.476,1.493)],.018,'16181b')
+    rail(canvas,[(side*.634,-.655,.957),(side*.638,-.678,1.171),(side*.624,-.664,1.493)],.018,'16181b')
     for z in (1,1.45):
-        rail(canvas,[(side*.639,-1.128,z),(side*.645,-.46,z)],.005,'a58a60')
+        rail(canvas,[(side*.639,-1.128,z),(side*.645,-.648,z)],.005,'a58a60')
     for i in range(7):
-        steel.oval((side*.646,-.505-i*.098,.991),(.008,.011,.011),silver,6,4)
+        steel.oval((side*.646,-.674-i*.073,.991),(.008,.011,.011),silver,6,4)
 for i in range(13): steel.oval(((i-6)*.086,-1.271,.988),(.009,.006,.009),'a89777',6,4)
 # Rear engine hatch, bumper guards and lamps
 paint.box((0,-1.294,.645),(.85,.049,.459),darkgreen,.021)
@@ -265,7 +267,7 @@ decal.label((0,-1.33,.765),(.76,0,0),(0,0,.169),(0,.234,1,.472))
 decal.label((0,-1.279,1.051),(.708,0,0),(0,0,.096),(0,.478,1,.624))
 for side in (-1,1):
     decal.label((side*.497,-1.275,1.261),(.145,0,0),(0,0,.311),(0,.629,.195,1))
-    decal.label((side*.65,-.83,1.218),(0,side*.444,0),(0,0,.303),(.203,.63,.843,1))
+    decal.label((side*.65,-.90,1.218),(0,side*.391,0),(0,0,.303),(.203,.63,.843,1))
 
 # Moving front fork and pressed mudguard.
 rail(fork,[(0,.973,.567),(0,.957,.443)],.044,black)
