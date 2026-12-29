@@ -13,6 +13,19 @@ and head back to Chai Bazaar.
 [Corner](docs/qa/final/turn.png) · [Touch](docs/qa/final/mobile.png) ·
 [Recorded ride](docs/qa/motion.mp4) · [Pass 1 vs 5](docs/qa/compare.jpg)
 
+## Play from one file
+
+If you have the standalone **m04.html**, save it and open it in a modern
+browser that allows local HTML. It contains the models, maps, fonts,
+decoders, game code and license notices. No server is needed for this
+edition. For the sharpest image use a hardware-accelerated browser and
+choose **Pause → Graphics → High**.
+
+To make the file from this repository after installing dependencies, run
+`npm run build:offline`. The output is `test-results/m04.html`. Run
+`npm run test:offline` to exercise it in Chromium with networking disabled.
+Where local files are restricted, use the served version below.
+
 ## Run locally
 
 Use Node 24 and npm in the **m04** checkout. The game title uses the MP04

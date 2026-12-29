@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:offline": "node scripts/offline.mjs",
+    "test:offline": "node scripts/verify-offline.mjs",
     "preview": "vite preview",
     "test": "tsx --test tests/*.test.ts",
     "assets": "bash scripts/assets.sh",

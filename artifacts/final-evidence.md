@@ -233,6 +233,21 @@ simpler reflections are visible in the recording.
 
 ## Reproduction and release
 
+For one downloadable game file, run `npm run build:offline` and keep
+`test-results/m04.html`. The 14,654,840-byte document includes the game,
+maps, models, fonts, WebAssembly, decoder and runtime notices. The
+[offline test](../docs/qa/offline.json) loaded the HTML contents in
+Chromium with networking disabled. WebGL2 and the CPU fallback both
+accelerated, stopped and switched to the cockpit without external requests.
+Managed Chrome blocked direct file navigation on this machine, so opening
+the file from a desktop file manager remains unverified. To repeat the
+in-browser test use `npm run test:offline`.
+
+I exported `8486588` from Git and used `npm ci --offline` with the
+machine's npm cache. The Pages workflow’s local tests and build passed
+in that directory without the optional asset cache. Its 50 production
+files matched the working build byte for byte.
+
 Use Node 24, a Chromium-family browser and the checked-in assets.
 `npm ci`, `npm test`, `npm run verify:visual`, `npm run audit:street`,
 `npm run verify`, `npm run test:hud`, `npm run build`, `npm run smoke` and

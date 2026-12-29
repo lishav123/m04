@@ -1,0 +1,21 @@
+{
+  "bytes": 14654840,
+  "errors": [],
+  "warnings": [
+    "using deprecated parameters for the initialization function; pass a single object instead"
+  ],
+  "paths": [
+    {
+      "renderer": "cpu",
+      "kmh": 6,
+      "braked": true,
+      "cockpit": true
+    },
+    {
+      "renderer": "webgl2",
+      "kmh": 11,
+      "braked": true,
+      "cockpit": true
+    }
+  ]
+}
