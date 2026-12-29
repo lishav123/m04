@@ -13,17 +13,19 @@ export class Route {
   root=new T.Group()
   private target=new T.Group()
   private chevrons:T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>[]=[]
-  private line=new T.MeshBasicMaterial({transparent:true,opacity:.94,depthWrite:false,side:T.DoubleSide,vertexColors:true})
+  private line=new T.MeshBasicMaterial({transparent:true,opacity:.94,depthWrite:false,side:T.DoubleSide,vertexColors:true,forceSinglePass:true})
   private fill=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.14})
   constructor(){
     const band=new Surface()
-    const circle=(i:number,r:number,y=0)=>v(Math.cos(i*Math.PI/48)*r,y,Math.sin(i*Math.PI/48)*r)
+    const circle=(i:number,r:number)=>v(Math.cos(i*Math.PI/48)*r,0,Math.sin(i*Math.PI/48)*r)
     for(let i=0;i<96;i++){
       for(const [l,r,c] of [[.861,.89,edge],[.89,.972,0xffffff],[.972,1,edge]]) {
         band.quad(circle(i,l),circle(i+1,l),circle(i+1,r),circle(i,r),c)
       }
-      if(i%24<5 || i%24>=19)band.quad(circle(i,.973),circle(i+1,.973),
-        circle(i+1,.973,.085),circle(i,.973,.085),0xffebc3)
+      // Keep the boundary flush with the road. A raised overlay in
+      // the same transparent pass creates teeth along the near rim.
+      if(i%24<2 || i%24>=22)band.quad(circle(i,.798),circle(i+1,.798),
+        circle(i+1,.861),circle(i,.861),0xffffff)
     }
     const outline=band.build(this.target,'Stop marker',this.line)
     const fill=new T.Mesh(new T.CircleGeometry(.865,72),this.fill)

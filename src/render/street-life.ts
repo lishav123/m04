@@ -61,7 +61,15 @@ export function dressStreet(batches:Batches, surfaces:Details, shadows:Shadows) 
       if(side===-1){
         const offset=a.s+3.14*rand()
         for(let j=0;j<3;j++){
-          cable(point(a.x,6.36-.54*j,a.s),point(curb(offset,1)+1.26,5.11+rand()*2.9,offset),.011+rand()*.008,.24+rand()*.86)
+          // Keep the middle span open towards the landmark. These
+          // service lines hook back to insulators on the left balcony.
+          const side=a.s===63?-1:1
+          const end=point(curb(offset,side)+1.39*side,5.11+rand()*2.9,offset)
+          if(side<0){
+            end.y=4.46+j*.29
+            metal.box(end.clone().add(v(-.064,0,0)),.312,.081,.072,0,0x472f20)
+          }
+          cable(point(a.x,6.36-.54*j,a.s),end,.011+rand()*.008,.24+rand()*.86)
         }
       }
     }

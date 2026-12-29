@@ -87,6 +87,7 @@ export class Actor {
     mesh.geometry=this.outfits[0].geometry
     mesh.material=material.clone()
     mesh.name='Wardrobe'
+    mesh.renderOrder=-3
     mesh.receiveShadow=true;mesh.castShadow=true
     // A fixed conservative sphere avoids a CPU skin pass for culling.
     mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.95,0),1.26)
@@ -163,7 +164,8 @@ export class Crowd {
     const model=assets.person
     const material=assets.material('weave',.88,0,.171)
     material.side=T.DoubleSide
-    material.color.setScalar(1.17)
+    material.map=assets.tex('cotton')
+    material.color.setScalar(1.105)
     this.actors=[...game.people,game.rider].map(p=>{
       const actor=new Actor(model,material,p.phase,p.palette,assets.lod.scene)
       this.root.add(actor.root)

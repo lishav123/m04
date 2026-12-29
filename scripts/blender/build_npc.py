@@ -12,7 +12,7 @@ import json
 start()
 H,K,A = .921,.512,.108
 shoulder, elbow, wrist = 1.382,1.081,.832
-skin='ae633f'; dark='723c29'; hair='271d1b'
+skin='ad6b48'; dark='79432f'; hair='271d1b'
 layers={name:Batch(name,2.2,False) for name in ('Face','Hair','Kurta','Trousers','Scarf','Shoes','Details','Topi','Spectacles','Moustache','Edging')}
 face,cap,shirt,pants,scarf,boots,trim,topi,specs,stache,edging = layers.values()
 sides=[(-1,'R'),(1,'L')]
@@ -21,7 +21,7 @@ def sat(v):return min(1,max(0,v))
 def blend(a,b,t):return {a:1-sat(t),b:sat(t)}
 def sleeve(p):
     z=p[2]
-    if z<elbow+.07: return blend('Forearm'+suffix,'Arm'+suffix,(z-elbow+.07)/.14)
+    if z<elbow+.043: return blend('Forearm'+suffix,'Arm'+suffix,(z-elbow+.043)/.086)
     return {'Arm'+suffix:1}
 
 def body(p):
@@ -63,25 +63,33 @@ for s,suffix in sides:
     # Skin passes under the cuff. One continuous profile through the elbow.
     face.weight=lambda p: blend('Hand'+suffix,'Forearm'+suffix,(p[2]-wrist+.024)/.052) if p[2]<1 else sleeve(p)
     profile(face,[(.792,s*.27,-.02,.029,.021),(.831,s*.27,-.015,.028,.021),(.875,s*.268,-.014,.03,.024),
-        (.95,s*.263,-.007,.038,.036),(1.022,s*.259,0,.046,.042),(1.085,s*.252,.003,.042,.038),
-        (1.135,s*.248,0,.047,.042),(1.215,s*.239,0,.051,.047)],skin,12,0,[.76,.81,1,1,.94,.77,.69,.66])
+        (.925,s*.265,-.007,.035,.032),(.984,s*.261,-.004,.044,.04),(1.022,s*.259,0,.046,.042),
+        (1.055,s*.257,.001,.043,.041),(1.081,s*.256,.004,.046,.045),(1.104,s*.251,.002,.044,.043),
+        (1.135,s*.248,0,.047,.042),(1.215,s*.239,0,.051,.047)],skin,18,0,
+        [.77,.92,1,1,.99,.95,.93,.91,.79,.66,.57])
     face.weight={'Hand'+suffix:1}
     profile(face,[(.746,s*.271,-.025,.032,.014),(.77,s*.269,-.023,.041,.02),(.797,s*.27,-.021,.037,.022),
-        (.827,s*.27,-.015,.029,.021),(.843,s*.27,-.014,.026,.019)],skin,12)
+        (.827,s*.27,-.015,.029,.021),(.843,s*.27,-.014,.026,.019)],skin,18,0,[.89,.95,1,.95,.77])
     for j in range(4):
         dx=(j-1.5)*.018
         length=[.073,.081,.075,.06][j]
         face.tube([(s*(.27+dx),-.024,.764),(s*(.27+dx*1.08),-.028,.736),
             (s*(.27+dx*1.18),-.022,.754-length*.7),(s*(.27+dx*1.24),-.017,.754-length),
-            (s*(.27+dx*1.24),-.016,.749-length)],[.011,.009,.008,.007,.004],skin,7)
+            (s*(.27+dx*1.24),-.016,.749-length)],[.011,.009,.008,.007,.004],skin,9)
     face.tube([(s*.249,-.021,.803),(s*.231,-.037,.787),(s*.217,-.041,.764),
-        (s*.207,-.032,.749),(s*.204,-.032,.746)],[.019,.016,.013,.01,.007],skin,8)
-    shirt.weight=sleeve
-    profile(shirt,[(1.031,s*.263,0,.054,.054),(1.037,s*.262,0,.062,.061),(1.085,s*.255,.002,.063,.065),
-        (1.097,s*.255,.004,.059,.066),(1.107,s*.251,0,.069,.075),(1.139,s*.248,-.003,.061,.06),
-        (1.156,s*.25,.005,.068,.068),(1.233,s*.24,.001,.068,.078),(1.279,s*.235,0,.064,.07),
+        (s*.207,-.032,.749),(s*.204,-.032,.746)],[.019,.016,.013,.01,.007],skin,10)
+    # The rolled cuff rides the upper arm. Bending it across the elbow
+    # collapses the rim when the passenger lifts his hand to hail the auto.
+    shirt.weight={'Arm'+suffix:1}
+    profile(shirt,[(1.101,s*.251,.003,.047,.05),(1.101,s*.251,.003,.063,.064),
+        (1.106,s*.251,.003,.066,.067),(1.114,s*.25,.002,.066,.067),
+        (1.117,s*.25,.002,.064,.065),(1.141,s*.248,0,.065,.066),
+        (1.148,s*.248,0,.068,.069),(1.152,s*.248,0,.063,.063),
+        (1.156,s*.248,.002,.059,.061),(1.171,s*.247,.003,.069,.073),
+        (1.192,s*.244,.001,.062,.067),(1.227,s*.241,0,.069,.078),(1.279,s*.235,0,.064,.07),
         (1.354,s*.212,0,.077,.086),(1.403,s*.201,0,.072,.078),(1.435,s*.187,0,.05,.058),
-        (1.448,s*.169,0,.017,.025)],'fffefa',14,.0035,[.49,.98,.87,.52,.99,.65,.96,1,.91,1,1,.88,.68])
+        (1.448,s*.169,0,.017,.025)],'fffefa',16,.0026,
+        [.35,.66,.99,1,.83,1,1,.76,.52,.96,.87,1,.91,1,1,.88,.68])
     trim.weight={'Forearm'+suffix:1}
     trim.lathe((s*.269,-.015,.86),Z,[(0,.031),(.012,.032)],'b47929' if s<0 else '693e28',12)
     if s>0: trim.oval((s*.284,-.044,.864),(.016,.008,.016),'cbb775',8,4)
@@ -274,8 +282,8 @@ def pose(act,t):
         lower=rx(swing-.19)@ry(s*.052)
         hand=lower@rz(s*1.03)
         if wave and s==-1:
-            upper=rx(-.403)@ry(1.077+.089*sin(a))
-            lower=rx(.352)@ry(3.054+.21*sin(a*2))
+            upper=rx(-.367)@ry(1.065+.075*sin(a))
+            lower=rx(.355)@ry(3.024+.188*sin(a*2))
             hand=rx(.26)@ry(3.152+.44*sin(a*2+.27))
         if seat:
             upper=rx(-.46 if drive else -.14)
@@ -302,6 +310,8 @@ def pose(act,t):
 for name,count in [('Idle',90),('Walk',30),('Wave',54)]:
     action=bpy.data.actions.new(name)
     action.use_fake_user=True
+    action['loop']=True
+    if name=='Walk':action['stride_m']=1.24
     rig.animation_data.action=action
     for frame in range(count+1):
         pose(name,frame/count)

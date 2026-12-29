@@ -19,14 +19,14 @@ export class Assets {
     const loader = new GLTFLoader().setDRACOLoader(draco)
     const texLoader = new T.TextureLoader()
     const names = ['asphalt','asphalt-n','asphalt-orm','paint','paint-n','paint-orm',
-      'concrete','concrete-n','plaster','plaster-n','brick','brick-n','weave','weave-n','leaves','lettering',
+      'concrete','concrete-n','plaster','plaster-n','brick','brick-n','cotton','weave','weave-n','leaves','lettering',
       'contact','posters','shelves','market','steam','shops0','shops1','shops2','shops0-r','shops1-r','shops2-r']
     const maps = names.map(async name=>{
       const tex = await texLoader.loadAsync(base+name+'.webp')
       tex.name = name
       if(!/-(n|r|orm)$/.test(name)) tex.colorSpace = T.SRGBColorSpace
       tex.wrapS = tex.wrapT = T.RepeatWrapping
-      tex.anisotropy = name.startsWith('shops') || name.startsWith('asphalt') ? 4 : 2
+      tex.anisotropy = name.startsWith('shops') || name==='lettering' ? 8 : name.startsWith('asphalt') ? 4 : 2
       if(name==='lettering') tex.flipY=false
       this.textures.set(name,tex)
     })

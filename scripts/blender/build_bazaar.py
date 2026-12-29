@@ -91,8 +91,49 @@ def facade(k):
         for i in range(13):
             gh=rand(.12,.37)
             x=-1.28+i*.255
-            b.box((x,.54,.79+gh/2),(.206,.221,gh),pick([white,'b2391f','585536','d09127','b06c3d','637774']))
-            b.box((x,.532,.806+gh),(.211,.222,.041),pick([iron,white,'ffbe24']))
+            shade=pick([white,'b2391f','585536','d09127','b06c3d','637774'])
+            lid=pick([iron,white,'ffbe24'])
+            if k==5:
+                # Turn the spines towards the viewer. Vary the cloth
+                # bindings, gilding and stacks across the book counter.
+                if i%4==0:
+                    for j in range(3+i%2):
+                        z=.811+j*.049
+                        b.box((x,.523,z),(.217,.27,.048),shade)
+                        b.box((x,.385,z),(.192,.017,.035),bone)
+                else:
+                    for j in range(3):
+                        p=x+(j-1)*.078
+                        height=.18+.43*gh+.024*sin(i*4+j)
+                        c=[shade,'9c3024','274d51','b57124'][(2*i+j)%4]
+                        b.box((p,.52,.787+height/2),(.074,.236,height),c)
+                        for z in [.825,.757+height]:b.box((p,.398,z),(.061,.009,.012),'e3ba6a')
+                        b.box((p,.398,.701+height),(.046,.009,.043),bone)
+            elif k==1 or k==4 and i%3==1:
+                # Lidded jars with paper bands and a ring at the neck.
+                base=.787
+                jar=gh+.039
+                b.lathe((x,.533,base),Z,[(0,.087),(.021,.101),(jar-.044,.103),
+                    (jar-.013,.078),(jar,.079)],shade,10)
+                b.lathe((x,.533,base+jar),Z,[(0,.094),(.023,.095),(.03,.08)],lid,10)
+                b.lathe((x,.533,base+.31*jar),Z,[(0,.104),(.33*jar,.104)],bone,10)
+                b.box((x,.427,base+.474*jar),(.075,.011,.024),frames[k])
+            elif k==0:
+                if i%2:continue
+                # Bamboo trays of fresh produce. The biggest one is
+                # closest to the shop entrance.
+                b.lathe((x,.506,.786),Z,[(0,.136),(.101,.209),(.113,.208)],'a8673c',12)
+                b.lathe((x,.506,.874),Z,[(0,.213),(.026,.215)],'ebbe72',12)
+                for a in range(6):
+                    dx=.124*cos(TAU*a/6)
+                    dy=.124*sin(TAU*a/6)
+                    b.oval((x+dx,.506+dy,.911),(.068,.068,.071),['d13b22','e99614','dfb52e'][i%3],7,4)
+                b.oval((x,.506,.979),(.084,.084,.074),['de311f','ffab21','ebc022'][i%3],8,5)
+            else:
+                b.box((x,.54,.787+gh/2),(.206,.221,gh),shade)
+                b.box((x,.532,.805+gh),(.211,.222,.041),lid)
+                b.box((x,.425,.772+gh*.613),(.142,.014,gh*.43),bone)
+                b.box((x,.416,.772+gh*.68),(.113,.006,.026),shade)
         for s in [-1,1]:
             for j in range(4):
                 x=s*(2.27-j*.114)
@@ -147,6 +188,7 @@ def facade(k):
         sill(b,0,-.062,h+.591,6.073,.263,.118,white,.011)
         for i in range(19):
             b.box(((i-9)*.321,-.062,h+.256),(.121,.15,.599),white)
+    assert h>6, "Upper cornice must remain above the balcony"
     # Pipe fittings and rooftop tanks break the skyline.
     x=-2.68 if k%2 else 2.67
     b.tube([(x+.06,-.227,.119),(x,-.227,.423),(x,-.227,h-.27),(x,.061,h+.147)],.051,color(white,.61),7)
@@ -252,13 +294,31 @@ for i in range(5):
     x=(i-2)*.391
     b.box((x,0,.819),(.368,1.058,.121),pick(['a97746','c28a52','ac6d46']))
     for j in (-1,1):b.box((x,j*.506,.883),(.366,.053,.139),'805330')
-    pigment=['ce2b19','ee8110','89a232','fdc124','bc2514'][i]
+    pigment=['c7341d','eb8117','92ae33','fac331','b82d14'][i]
+    def fruit(dx,dy,z,r,decorated=False):
+        # Shallow dimples, irregular lobes and a darker core at the stem.
+        h=r*[.91,1,.84,1.04,.96][i]
+        rings=[]
+        for row,(height,radius) in enumerate([(-.93,.43),(-.63,.8),(-.04,.99),(.61,.894),(.98,.52),(.83,.134)]):
+            rings.append([(dx+r*radius*u,dy+r*radius*v,z+h*(height+.036*cos(5*t)))
+                for t,(u,v) in enumerate(circle(9))])
+        b.loft(rings,color(pigment,rand(.71,1.34)),shades=[.49,.79,.96,1,1,.62])
+        if decorated:
+            direction=cos(31*z+81*dy)
+            tip=(dx+direction*.012,dy+.008,z+h*1.32)
+            beam(b,(dx,dy,z+h*.78),tip,.0047,'59442b',4)
+            leaf=V(tip)-V((0,0,.009))
+            side=1 if direction>0 else -1
+            b.loft([[leaf,leaf+V((.032*side,.027,.008)),leaf+V((.077*side,.011,-.009))],
+                [leaf+V((0,-.004,0)),leaf+V((.034*side,-.022,.006)),leaf+V((.076*side,.005,-.009))]],
+                '60812a',closed=False,cap=False)
     for j in range(3):
         for k in range(7):
-            dx=x+(j-1)*.121+rand(-.012,.012); dy=(k-3)*.134
-            r=rand(.065,.079)
-            b.oval((dx,dy,.916+rand(0,.035)),(r,r,.079),color(pigment,rand(.7,1.37)),6,3)
-            if j==1 and k%2==0:b.oval((dx,dy,1.039),(.078,.078,.082),pigment,6,3)
+            dx=x+(j-1)*.119+rand(-.009,.009)
+            dy=(k-3)*.13+rand(-.009,.009)
+            r=rand(.062,.074)
+            fruit(dx,dy,.917+rand(0,.019),r,(j+k+i)%6==0)
+            if j==1 and k%2==0:fruit(dx,dy,1.038,.074,True)
 for x in [-1,1]:
     beam(b,(x,.43,.81),(x,.43,2.074),.026,wood)
 beam(b,(-1,.45,2.065),(1,.45,2.065),.025,wood)

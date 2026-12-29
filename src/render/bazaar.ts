@@ -69,6 +69,7 @@ export class Bazaar {
   private plumes!:Float32Array
   private palette = new Map<string,T.Material>()
   private rand = random(2718)
+  private nextBlade = 36
   constructor(private assets:Assets) {
     this.root.name='Bazaar'
     this.shadows = new Shadows(this.root,assets)
@@ -128,9 +129,10 @@ export class Bazaar {
       const wide=.711+rand()*.27
       metal.box(at(bx,3.54,.793),.045,.068,1.658,yaw,0x392821)
       metal.box(at(bx,2.989,1.01),.091,.861,wide+.039,yaw,0x4c3020)
+      const rect=tile(this.nextBlade++,8,8)
       for(const sign of [-1,1]){
         const p=at(bx+sign*.056,2.989,1.01)
-        this.sign(40+shop%8,p,out.clone().multiplyScalar(-sign*wide),.83)
+        this.surfaces.signs[2].panel(p,out.clone().multiplyScalar(-sign*wide),v(0,.83,0),neutral,rect)
       }
     }
     if([2,10,16,25,31,36].includes(shop)){
@@ -234,14 +236,14 @@ export class Bazaar {
           this.surfaces.metal.box(local(sign*1.069,.49,-.362),.025,.6,.037,yaw,0xdb912a)
           for(const x of [.1,.57,.985]) this.surfaces.metal.box(local(x*sign,.527,.534),.026,.481,.012,yaw,0x4f3426)
         }
-        this.sign(40,local(0,.478,.539),across.clone().multiplyScalar(1.224),.375)
+        this.sign(40,local(0,.478,.557),across.clone().multiplyScalar(1.224),.375)
         for(const [i,x] of [.312,.745].entries()){
           const top=local(x,1.723,.296)
           const size=i===0?.537:.446
           this.surfaces.steam.panel(top,across.clone().multiplyScalar(size),v(0,.618,0))
           this.surfaces.steam.panel(top,out.clone().multiplyScalar(size),v(0,.586,0))
         }
-        this.sign(40,p.clone().add(v(0,1.981,.67).applyAxisAngle(up,yaw)),v(2.227,0,0).applyAxisAngle(up,yaw),.313)
+        this.sign(40,p.clone().add(v(0,1.943,.698).applyAxisAngle(up,yaw)),v(2.227,0,0).applyAxisAngle(up,yaw),.262)
       }
       if(o.kind==='fruit')for(const x of [-.693,.693]) for(const z of [-.476,.476]){
         this.shadows.add(p.clone().add(v(x,.027,z).applyAxisAngle(up,yaw)),.791,.569,yaw)
@@ -289,7 +291,7 @@ export class Bazaar {
         map,roughness:.84,roughnessMap:wear,bumpMap:wear,bumpScale:.004,metalness:.04,emissiveMap:map,emissive:0x533721
       }))
     }
-    shelves.build(this.root,'Provisions',new T.MeshBasicMaterial({map:assets.tex('shelves'),color:0xd7a478}))
+    shelves.build(this.root,'Provisions',new T.MeshBasicMaterial({map:assets.tex('shelves'),color:0xd7a478})).renderOrder=4
     const print=assets.material('weave',.87,0,.24)
     print.map=assets.tex('market')
     print.side=T.DoubleSide
@@ -302,7 +304,7 @@ export class Bazaar {
     brick.build(this.root,'Patched brick',assets.material('brick'))
     const rock=assets.material('plaster')
     rock.side=T.DoubleSide
-    stone.build(this.root,'Limestone',rock)
+    stone.build(this.root,'Limestone',rock).renderOrder=5
     metal.build(this.root,'Stays',assets.material('paint',.77,.25))
     const linen=assets.material('weave',.87,0,.42)
     linen.side=T.DoubleSide

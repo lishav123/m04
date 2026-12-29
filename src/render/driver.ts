@@ -67,7 +67,8 @@ export class Driver {
     this.exterior=mesh.geometry
     // Bend the driver's fingertips around the rubber cylinders once in
     // bind space. Retain the passenger's open palm for the other clones.
-    const {position,skinIndex,skinWeight}=this.exterior.attributes
+    const {position,normal,skinIndex,skinWeight}=this.exterior.attributes
+    const n=new Vector3()
     const inView=new Uint8Array(position.count)
     for(let i=0;i<position.count;i++) {
       let bone=0
@@ -77,11 +78,16 @@ export class Driver {
       if(name.startsWith('Hand')&&position.getY(i)<.765){
         const phi=(.765-position.getY(i))/.034
         const depth=.034-.022+position.getZ(i)
-        position.setY(i,.765-depth*Math.sin(phi))
-        position.setZ(i,-.012+depth*Math.cos(phi))
+        const sn=Math.sin(phi),cs=Math.cos(phi)
+        position.setY(i,.765-depth*sn)
+        position.setZ(i,-.012+depth*cs)
+        // Transform the original smooth normal by the inverse transpose
+        // of this bend. Rebuilding from indices leaves seams at UV splits.
+        const ny=normal.getY(i)*.034/Math.max(depth,.005),nz=normal.getZ(i)
+        n.set(normal.getX(i),ny*cs-nz*sn,ny*sn+nz*cs).normalize()
+        normal.setXYZ(i,n.x,n.y,n.z)
       }
     }
-    this.exterior.computeVertexNormals()
     const visible:number[]=[]
     const index=this.exterior.index!
     for(let i=0;i<index.count;i+=3){

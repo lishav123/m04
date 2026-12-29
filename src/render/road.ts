@@ -23,7 +23,7 @@ export function buildRoad(root:T.Group, assets:Assets, batches:Batches) {
     for(let j=0;j<=cols;j++) {
       const t=j/cols, d=(t*2-1)*(half+.15)
       const edge=half-Math.abs(d)
-      const wear=Math.cos((d+Math.sin(s*.86)*.038)*5.3)
+      const wear=Math.cos((d+Math.sin(s*.39)*.048+Math.sin(s*.86)*.02)*5.3)
       const dust=smooth(1-edge/1.08+rand()*.24)
       const damp=smooth(1-edge/.58+rand()*.26) * (0.6+.4*Math.sin(s*1.3+d))
       let patch=0
@@ -34,7 +34,7 @@ export function buildRoad(root:T.Group, assets:Assets, batches:Batches) {
       const crown=-.014*smooth(1-edge/.63)
       positions.push(x+d,crown-.044*patch,-s)
       uvs.push(t,s/6.25)
-      masks.push(dust, Math.min(1,.18+wear*.109+damp*.87+patch*.48),patch)
+      masks.push(dust, Math.min(1,.18+wear*.165+damp*.92+patch*.48),patch)
       const k=i*(cols+1)+j
       if(i&&j)idx.push(k-cols-2,k-cols-1,k,k-cols-2,k,k-1)
     }
@@ -44,14 +44,15 @@ export function buildRoad(root:T.Group, assets:Assets, batches:Batches) {
   g.setAttribute('color',new T.Float32BufferAttribute(masks,3))
   g.setIndex(idx);g.computeVertexNormals()
   const road=assets.material('asphalt',1,0,1.05)
+  road.customProgramCacheKey=()=>'mp04-asphalt-v2'
   road.onBeforeCompile = shader=>{
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',`
       float patina = vColor.g;
       diffuseColor.rgb *= mix(vec3(0.641,0.633,0.64),vec3(1.49,1.28,1.07),vColor.r);
-      diffuseColor.rgb *= 1.0 - 0.63*patina - vColor.b*0.19;
+      diffuseColor.rgb *= 1.0 - 0.72*patina - vColor.b*0.145;
     `).replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
-      roughnessFactor = clamp(roughnessFactor + 0.136 - patina*0.49,0.32,1.0);
+      roughnessFactor = clamp(roughnessFactor + 0.164 - patina*0.56,0.32,1.0);
     `)
   }
   const street = new T.Mesh(g,road)
@@ -120,5 +121,30 @@ export function buildRoad(root:T.Group, assets:Assets, batches:Batches) {
     const p=point(curb(s,side)-side*(.38+rand()*.34),.004,s)
     scuffs.panel(p,v(.012+rand()*.016,0,0),v(0,0,-rand()*.231).applyAxisAngle(up,-heading(s)),0x98856b)
   }
-  scuffs.build(root,'Faded chalk',new T.MeshLambertMaterial({vertexColors:true}))
+  // Non-repeating tar seams break up the tiled aggregate. Two ragged
+  // edges around a dark core retain their shape at a glancing angle.
+  const repair=random(476)
+  function split(x:number,s:number,angle:number,length:number,width:number,branch:boolean){
+    const count=Math.ceil(length/.077)
+    const sample=(l:number)=>point(x+Math.cos(angle)*l,.0024,s-Math.sin(angle)*l)
+    let prev=[-.21,-.11,.11,.21].map(d=>sample(d*width))
+    for(let j=1;j<=count;j++){
+      angle+=(repair()-.5)*1.07
+      x+=Math.sin(angle)*length/count
+      s+=Math.cos(angle)*length/count
+      if(Math.abs(x-center(s))>2.68)break
+      const w=width*(1-j/count)*(.66+.53*repair())
+      const next=[-1.5*w,-w*.68,w*.68,w*1.5].map(sample)
+      for(let i=0;i<3;i++){
+        scuffs.quad(prev[i],prev[i+1],next[i+1],next[i],i===1?0x373135:0x695d55)
+      }
+      if(branch&&j===Math.floor(count*.4))split(x,s,angle+(repair()>.5?.97:-1.26),length*.46,w*.85,false)
+      prev=next
+    }
+  }
+  for(let i=0;i<84;i++) {
+    const s=repair()*120
+    split(center(s)+(repair()-.5)*5.22,s,repair()*Math.PI*2,.45+repair()*1.52,.008+repair()*.023,true)
+  }
+  scuffs.build(root,'Road repairs and chalk',new T.MeshLambertMaterial({vertexColors:true}))
 }

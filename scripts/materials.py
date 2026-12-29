@@ -24,12 +24,16 @@ def asphalt():
     a,b,c,d,e,f=noise_layers(n)
     # Fractures use the zero contour of warped fields with broken edges.
     lines=abs(noise(n,n,45)+.07*c+.12*d+.025*b)
-    cracks=np.maximum(0,1-10*lines)*np.clip(1.5*(f+.15*c-.24),0,1)
+    cracks=np.maximum(0,1-8*lines)*np.clip(1.5*(f+.15*c-.24),0,1)
+    # Branching fractures and a worn aggregate edge beside the dark seam.
+    branch=np.abs(e+.075*d+.032*c+.015*b)
+    cracks=np.maximum(cracks,np.clip(1-branch*12,0,1)*np.clip(.84*f+.3*d-.19,0,1))
+    seam=np.clip(1-branch*3.2,0,1)*np.clip(.84*f-.12,0,1)
     tar=np.clip(5*(e+.17*c+.16*d+f*.31-1.42),0,1)
     grit=maximum_filter((a>2.18).astype(float),size=2)
     patch=gaussian_filter(grit,.7,mode='wrap')
     h=.5+.092*a+.074*b+.035*c+.018*d+.09*patch-.135*tar-.36*cracks
-    surface=112+14*a+9*b+4*c+3*d+6*e+6*f-19*tar-48*cracks+36*patch
+    surface=110+14*a+9*b+4*c+3*d+6*e+5*f-17*tar-71*cracks+44*patch+13*seam
     save(pixels(np.stack([surface+3+d*2,surface+1,surface+1-e],-1)),'asphalt',93)
     save(normal(h,.92),'asphalt-n',92)
     save(pixels(np.stack([240+10*a-70*cracks,195+11*b+12*c+8*f-54*tar,np.zeros_like(a)],-1)),'asphalt-orm',88)
@@ -63,6 +67,11 @@ def walls():
     base=231+weave*14+7*a+7*b+4*d+5*f-42*crease
     save(pixels(np.stack([base+2,base,base-3],-1)),'weave',89)
     save(normal(h[:512,:512]*.2+weave*.22-.2*crease,.86),'weave-n',91)
+    # Cloth worn next to the skin has a finer gingham than a sunshade.
+    # Reserve a flat sample for hands and face in the batched skin shader.
+    cotton=238+weave*9+3*a+3*b+2*d+1.5*f-12*crease
+    cotton[320:360,226:266]=241
+    save(pixels(np.stack([cotton+1,cotton,cotton-2],-1)),'cotton',91)
     wear=np.clip(1.35*a+.36*b+.12*c+.45*d-3.41,0,1)
     covered=np.clip(.5*noise(n,n,(2,8))+.4*d+.33*f-1.05,0,1)
     base=245+5*a+2*b+4*c+3*d+2*f-89*wear-47*covered
@@ -85,17 +94,27 @@ names=[
  ('निशात किचन','NISHAT KITCHEN'),('छोटू चाट','CHHOTU CHAAT'),('दिलीप पेंट्स','DILIP PAINTS'),
  ('गुफ़्तगू कैफ़े','GUFTAGU CAFE'),('पूनम साड़ीज़','POONAM SAREES'),('सीमा चश्मे','SEEMA OPTICALS'),
  ('मिलन टेंट हाउस','MILAN TENT HOUSE'),('राजधानी चाय','RAJDHANI TEA'),
- ('चाय','CHAI  •  ₹10'),('फल','FRESH FRUIT'),('नाश्ता','NASHTA'),('सब्ज़ी','SABZI'),
- ('मिठाई','SWEETS'),('पान','PAAN'),('लस्सी','LASSI'),('भोपाल','BHOPAL')
+ ('चाय','CHAI  •  ₹10')
 ]
+# Shorter messages read across the road. Each key is the matching fascia.
+blades={
+ 1:('चाय','TEA'),2:('कपड़ा','CLOTH'),4:('घड़ी','WATCHES'),5:('किराना','GROCERY'),
+ 7:('नमकीन','SNACKS'),8:('जूते','SHOES'),10:('खान','KHAN'),11:('प्रेस','PRESS'),
+ 13:('जूस','JUICE'),14:('राशन','GOODS'),16:('सबा','SABA'),17:('सोना','GOLD'),
+ 19:('भोजन','MEALS'),20:('इत्र','ATTAR'),21:('फल','FRUIT'),23:('पान','PAAN'),
+ 24:('मसाले','SPICES'),26:('औज़ार','TOOLS'),27:('किताबें','BOOKS'),29:('फोटो','PHOTO'),
+ 30:('फूल','FLOWERS'),32:('रसोई','KITCHEN'),33:('चाट','CHAAT'),35:('कैफ़े','CAFE'),
+ 36:('साड़ी','SAREES'),38:('टेंट','TENTS'),39:('चाय','CHAI')
+}
+assert list(blades)==[i for i in range(40) if (i%20)%3!=(0 if i<20 else 2)]
 palettes=[
  ('#9e2217','#ffe29a','#fff4c9'),('#175472','#fff2d0','#ffc642'),('#ffd044','#ad1710','#102b36'),
  ('#963017','#ffdb73','#fff3dd'),('#e8cf99','#173555','#872109'),('#03635d','#ffefc4','#ffc33d'),
  ('#21438a','#fff8d2','#ffcb1e'),('#d3450b','#fff9ef','#ffd338'),('#771c38','#f9bd4a','#fffad2'),
  ('#e6bc6d','#70210c','#192325'),('#216c58','#fff4dc','#ffdc60'),('#aa261c','#ffffdb','#ffc235')]
-def shop_sign(index):
-    w=512;h=128
-    hi,en=names[index]
+def shop_sign(index,short=False):
+    w=128 if short else 512;h=128
+    hi,en=blades[index] if short else names[index]
     bg,fg,detail=palettes[index%len(palettes)]
     img=Image.new('RGBA',(w,h),bg)
     draw=ImageDraw.Draw(img)
@@ -107,7 +126,11 @@ def shop_sign(index):
             draw.ellipse((x-3,y-3,x+3,y+3),'#603833')
             draw.ellipse((x-2,y-2,x+1,y+1),'#baa57e')
     f='SerifDevanagari-Bold' if index%3==0 else 'SansDevanagari-Bold'
-    if index%4==0 and index<40:
+    if short:
+        text(img,(13,19,102,56),hi,fg,f,1)
+        text(img,(15,85,98,24),en,detail)
+        draw.line((21,79,106,79),detail,width=1)
+    elif index%4==0 and index<40:
         cx=64
         draw.ellipse((23,27,105,106),fill=fg)
         draw.ellipse((28,32,100,101),outline=bg,width=3)
@@ -127,7 +150,7 @@ def shop_sign(index):
         flower(draw,42,61,27,fg,detail)
         flower(draw,469,61,27,fg,detail)
     for i in range(37):
-        x,y=random.randrange(511),random.choice([0,0,0,124,random.randrange(125)])
+        x,y=random.randrange(w-1),random.choice([0,0,0,124,random.randrange(125)])
         draw.line((x,y,x+rand(-2,2),y+rand(-3,31)),pick(['#854022','#613725','#9e5f35']),random.randint(1,2))
     arr=np.array(img)[:,:,:3].astype(float)
     a=noise(h,w,0);b=noise(h,w,2);c=noise(h,w,(19,1))
@@ -144,10 +167,15 @@ def shop_sign(index):
 def signs():
     for i in range(3):
         atlas=Image.new('RGB',(1024,1024));rough=Image.new('L',(1024,1024))
-        for j in range(16):
+        for j in range(min(16,len(names)-16*i)):
             im,r=shop_sign(i*16+j)
             origin=(j%2*512,j//2*128)
             atlas.paste(im,origin);rough.paste(r,origin)
+        if i==2:
+            for j,index in enumerate(blades,36):
+                im,r=shop_sign(index,True)
+                origin=(j%8*128,j//8*128)
+                atlas.paste(im,origin);rough.paste(r,origin)
         save(atlas,'shops'+str(i),92)
         save(rough,'shops'+str(i)+'-r',74)
 
