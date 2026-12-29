@@ -1,0 +1,21 @@
+MP04 · Bhopal Auto Wala
+
+This build includes the following third-party software and fonts.
+
+Three.js r180 and addons, copyright 2010–2025 three.js authors
+https://threejs.org/ • MIT • three.txt
+
+Rapier JavaScript bindings and 3D physics engine, Dimforge contributors
+https://github.com/dimforge/rapier.js • Apache 2.0 • apache-2.0.txt
+
+Draco glTF WebAssembly decoder and wrapper, the Draco authors
+https://github.com/google/draco • Apache 2.0 • apache-2.0.txt
+
+AssemblyScript standard library, the AssemblyScript contributors
+https://github.com/AssemblyScript/assemblyscript • Apache 2.0 • apache-2.0.txt
+
+DM Sans and Barlow Condensed, the DM Sans and Barlow project authors
+https://fontsource.org/ • SIL OFL 1.1 • dm-sans.txt and barlow-condensed.txt
+
+Optional map data © OpenStreetMap contributors, ODbL 1.0.
+https://www.openstreetmap.org/copyright
