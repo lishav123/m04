@@ -1,25 +1,18 @@
-// npm run dev in a separate shell. npm run shots -- 1
-import { chromium } from 'playwright-core'
+// npm run shots -- 1
+import {launch,serve,watchPage} from './browser.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
 const pass=process.argv[2]||'test'
 const folder='test-results/pass-'+pass
 await mkdir(folder,{recursive:true})
-const browser=await chromium.launch({
-  executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',
-  headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'],
-})
+const service=await serve()
+const browser=await launch()
 const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1})
 const errors=[], warnings=[], captures={}
-page.on('pageerror',e=>errors.push(String(e)))
-page.on('console',m=>{
-  if(m.type()==='error')errors.push(m.text())
-  if(m.type()==='warning')warnings.push(m.text())
-})
-page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+' '+r.status())})
+watchPage(page,{errors,warnings})
 try{
-  await page.goto((process.env.GAME_URL||'http://localhost:5173/')+'?qa&quality=high')
+  await page.goto(service.url+'?qa&quality=high')
   await page.waitForFunction(()=>window.mp?.renderer,{},{timeout:60000})
   await page.evaluate(()=>document.fonts.ready)
   for(const name of ['hero','wave','cockpit','turn','vista']){
@@ -82,6 +75,7 @@ try{
     console.log(name,result)
     captures[name]=result
     assert.equal(result.glError,0)
+    assert.ok(result.calls<120,'Draw limit in '+name)
     await page.screenshot({path:folder+'/'+name+'.png',timeout:45000})
   }
   assert.ok(captures.turn.speed>4 && Math.abs(captures.turn.steering)>.05)
@@ -90,4 +84,5 @@ try{
   await writeFile(folder+'/run.json',JSON.stringify({version:browser.version(),captures,errors,warnings},null,2)+'\n')
   if(errors.length)console.log(errors)
   await browser.close()
+  await service.close()
 }

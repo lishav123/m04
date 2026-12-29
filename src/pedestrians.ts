@@ -36,6 +36,8 @@ export class Walker implements Person {
   activity: Activity = 'Walk'
   yaw: number
   private offset = 0
+  private along = 0
+  private pivotDelay=0
   private wait = 0
   constructor(readonly side: Side, readonly start:number, readonly end:number, public s:number,
     private dir: Side, readonly pace:number, readonly palette:number, readonly height:number, readonly phase:number) {
@@ -59,19 +61,26 @@ export class Walker implements Person {
     if(remaining < 0.035) {
       this.dir = this.dir===1 ? -1 : 1
       this.wait = 1.1
+      this.along=0
+      this.pivotDelay=.23
     }
-    const pause = gap<3.5 || this.wait>0
+    // Give the driver time to pass. A lateral step must not feed speed
+    // back into forward travel, especially when yielding on a bend.
+    if(gap<3.5)this.wait=Math.max(this.wait,.45)
+    const pause = this.wait>0
     const velocity = pause ? 0 : this.pace * slow * clamp(remaining*2.3,0.14,1)
-    this.s += this.dir * approach(this.speed,velocity,10,dt) * dt
+    this.along = approach(this.along,velocity,pause?20:10,dt)
+    this.s += this.dir*this.along*dt
     this.s = clamp(this.s,this.start,this.end)
     const base = railX(this.side,this.s)
     const space = (base-footway(this.s,this.side,0))*this.side
-    const aside = this.side * 0.14 * smooth((4.2-gap)/1.35)
-    this.offset = approach(this.offset,clamp((shift+aside)*this.side,-0.17,0.16)*this.side*smooth((space-0.29)/0.2),5,dt)
+    const aside = this.side * .112 * smooth((4.81-gap)/1.33)
+    this.offset = approach(this.offset,clamp((shift+aside)*this.side,-0.17,0.16)*this.side*smooth((space-0.29)/0.2),pause?13:7,dt)
     this.x = base + this.offset
     const look = this.s + this.dir*0.65
     const angle = Math.atan2(railX(this.side,look) - base,look-this.s)
-    this.yaw += angleDiff(this.yaw,angle) * (1 - Math.exp(-7*dt))
+    this.pivotDelay-=dt
+    if(this.pivotDelay<=0)this.yaw += angleDiff(this.yaw,angle) * (1 - Math.exp(-6.1*dt))
     this.speed = distance(this,before)/dt
     this.activity = this.speed>0.075 ? 'Walk' : 'Idle'
   }

@@ -3,7 +3,8 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import type { Game } from '../game'
-import { stride, type Person, type Activity } from '../pedestrians'
+import { FootPlant } from './plant'
+import { Walker, stride, type Person, type Activity } from '../pedestrians'
 import { approach, smooth } from '../street'
 import poses from '../poses.json'
 import { Driver } from './driver'
@@ -55,6 +56,7 @@ export class Actor {
   actions: Record<Activity,T.AnimationAction>
   private active?:Activity
   private wardrobe=-1
+  private feet?:FootPlant[]
   private outfits:ReturnType<typeof wardrobe>[]=[]
   private poseBones:{bone:T.Bone;name:keyof typeof poses.Bench}[]
   constructor(model:GLTF,material:T.MeshStandardMaterial,phase:number,palette:number,lod?:T.Group){
@@ -122,7 +124,10 @@ export class Actor {
     this.mesh.castShadow=distance<24 && p.seated<.8
     this.mesh.geometry=this.outfits[distance>(fast?4.75:19)&&this.outfits[1]?1:0].geometry
     this.dress(p.palette)
-    if(!this.root.visible) return
+    if(!this.root.visible){
+      this.feet?.forEach(f=>f.reset())
+      return
+    }
     const kind=p.activity
     this.actions.Walk.timeScale=p.speed/(stride*p.height)
     for (const act of ['Idle','Walk','Wave'] as const) {
@@ -132,7 +137,11 @@ export class Actor {
       if(action.weight<.001)action.weight=0
     }
     this.active=kind
+    if(p instanceof Walker)this.feet??=[new FootPlant(this.mesh,'L'),new FootPlant(this.mesh,'R')]
+    this.feet?.forEach(f=>f.restore())
     this.mixer.update(dt)
+    const walk=this.actions.Walk
+    this.feet?.forEach(f=>f.apply(walk.time,walk.weight))
     const u=p.seated
     if(u>=1)this.seat(1,'Bench')
     else if(u>0) {
